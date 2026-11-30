@@ -41,10 +41,25 @@ public:
     int popHostEvents (HostEvent* out, int max);
     bool takeViz (juce::var& out) { const juce::SpinLock::ScopedLockType sl (vizLock); if (vizPending.isVoid()) return false; out = std::move (vizPending); vizPending = juce::var(); return true; }
     std::atomic<bool> editorOpen { false };
+
+    // ── DAW automation (plugin/params.json): every parameter the engine can change on the fly
+    struct HostParam { juce::String id; std::string kind, key; int slot = 0, knob = 0; bool isBool = false; juce::RangedAudioParameter* param = nullptr; };
+    std::vector<HostParam> hostParams;
+    void uiParams (const juce::var& list, bool silent);   // the page changed values: tell the host (with gestures)
+    juce::var currentParams() const;                      // [[id, real value], …] for the page
+    bool paramsValid() const { return paramsSynced; }
+    void endIdleGestures();                               // called by the editor's timer
+    int popParamChanges (std::pair<int, float>* out, int max);
     std::atomic<int> restoreCount { 0 };             // bumped when the host restores a project, so an open UI reloads
 
 private:
     void applyQueued();
+    void applyParam (HostParam& hp, double v);
+    double realValue (const HostParam& hp) const { return hp.param->convertFrom0to1 (hp.param->getValue()); }
+    std::vector<float> applied, fromUi; std::vector<juce::uint32> gestureAt; std::vector<char> inGesture;
+    std::atomic<bool> paramsSynced { false };
+    juce::var pedalDefs;
+    juce::AbstractFifo pFifo { 1024 }; std::array<std::pair<int, float>, 1024> pBuf {};
     void handleMidi (const juce::MidiMessage& m);
     void modWheel (double v);
     double snap (double n) const;

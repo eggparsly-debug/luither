@@ -26,9 +26,12 @@ juce::WebBrowserComponent::Options LuitherEditor::makeOptions()
         .withEventListener ("msg", [this] (juce::var m) { proc.uiMessage (m); })
         // the whole instrument as the UI sees it (saved with the project)
         .withEventListener ("cfg", [this] (juce::var c) { proc.setUiConfig (c.toString()); })
+        // parameter values the page changed (knobs, presets): pass to the host so Cakewalk can record and show them
+        .withEventListener ("pset", [this] (juce::var d) { proc.uiParams (d["list"], (bool) d["silent"]); })
         // the page is up: tell it the sample rate and hand it the saved instrument, if any
         .withEventListener ("hello", [this] (juce::var) {
             auto* o = new juce::DynamicObject(); o->setProperty ("sr", proc.getEngineRate()); o->setProperty ("cfg", proc.getUiConfig());
+            if (proc.paramsValid()) o->setProperty ("params", proc.currentParams());
             web->emitEventIfBrowserIsVisible ("init", juce::var (o)); uiReady = true; seenRestore = proc.restoreCount; });
 }
 
@@ -60,9 +63,19 @@ void LuitherEditor::timerCallback()
         web->emitEventIfBrowserIsVisible ("midi", list);
     }
     juce::var viz; if (proc.takeViz (viz)) web->emitEventIfBrowserIsVisible ("viz", viz);
+    proc.endIdleGestures();
+    // automation from the DAW → the page's knobs
+    std::pair<int, float> pc[512]; int np = proc.popParamChanges (pc, 512);
+    if (np > 0)
+    {
+        std::map<int, float> last; for (int i = 0; i < np; i++) last[pc[i].first] = pc[i].second; // newest value per parameter
+        juce::Array<juce::var> list; for (auto& [i, v] : last) { juce::Array<juce::var> e { proc.hostParams[(size_t) i].id, v }; list.add (e); }
+        web->emitEventIfBrowserIsVisible ("param", list);
+    }
     if (proc.restoreCount != seenRestore)
     {
         seenRestore = proc.restoreCount; auto* o = new juce::DynamicObject(); o->setProperty ("cfg", proc.getUiConfig());
+        if (proc.paramsValid()) o->setProperty ("params", proc.currentParams());
         web->emitEventIfBrowserIsVisible ("load", juce::var (o));
     }
 }

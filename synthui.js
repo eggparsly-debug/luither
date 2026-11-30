@@ -7,7 +7,7 @@ function sGet(id) { const ph = SPHYS[id]; return ph ? cfg[ph[0]][ph[1]] : cfg.sy
 function sSet(id, v) {
   const ph = SPHYS[id];
   if (ph) { cfg[ph[0]][ph[1]] = v; ph[0] === 'ex' ? pushEx() : pushNk(); syncCtl(ph[0] + '.' + ph[1]); }
-  else { cfg.synth.p[id] = v; send('synth', { p: { [id]: v } }); }
+  else { cfg.synth.p[id] = v; send('synth', { p: { [id]: v } }); try { markEdit(); } catch (e) {} }
 }
 function sFmt(id, v) {
   const u = SP[id][5];
@@ -25,8 +25,8 @@ function sFmt(id, v) {
   return v.toFixed(2);
 }
 function pushSynth() { send('synth', { p: cfg.synth.p, o: cfg.synth.o, mods: cfg.synth.mods }); try { markEdit(); } catch (e) {} }
-function pushMods() { send('synth', { mods: cfg.synth.mods }); }
-function setOpt(k, v, rebuild) { cfg.synth.o[k] = v; send('synth', { o: { [k]: v } }); if (rebuild) buildSynth(); else drawSynthStatic(); }
+function pushMods() { send('synth', { mods: cfg.synth.mods }); try { markEdit(); } catch (e) {} }
+function setOpt(k, v, rebuild) { cfg.synth.o[k] = v; send('synth', { o: { [k]: v } }); try { markEdit(); } catch (e) {} if (rebuild) buildSynth(); else drawSynthStatic(); }
 
 // ── knobs (value arc + one coloured arc per modulation + live dot) ──
 const knobs = {};
@@ -123,6 +123,22 @@ function syncSel(key, withFree) {
   const opts = (withFree ? [['free', 'Free (Hz)']] : []).concat(DIVS.map(d => [d, divLabel(d)]));
   return sel(opts, cfg.synth.o[key] || (withFree ? 'free' : '1/16'), v => setOpt(key, v, true));
 }
+// ── macros: 8 knobs, each also a source chip. Drag a chip onto any knob (physical ones too); double-click the name to rename.
+// In the plugin they're automatable from the DAW, so one automation lane can sweep a whole set of knobs at once.
+function macroNames() { const o = cfg.synth.o; if (!Array.isArray(o.macro_names) || o.macro_names.length !== 8) o.macro_names = MACRO_NAMES(); return o.macro_names; }
+function macroStrip() {
+  const names = macroNames(), box = el('div', { class: 'macros', title: 'Macros: drag a chip onto knobs to assign; double-click a name to rename' });
+  for (let i = 1; i <= 8; i++) {
+    SRC['m' + i][0] = names[i - 1];
+    const c = chip('m' + i), lab = c.lastChild;
+    c.addEventListener('dblclick', e => { e.stopPropagation(); const inp = el('input', { class: 'mname', value: names[i - 1], maxlength: 18 });
+      lab.replaceWith(inp); inp.focus(); inp.select();
+      const done = () => { names[i - 1] = inp.value.trim() || 'Macro ' + i; setOpt('macro_names', names.slice(), true); };
+      inp.onkeydown = ev => { ev.stopPropagation(); if (ev.key === 'Enter') inp.blur(); }; inp.onblur = done; inp.onpointerdown = ev => ev.stopPropagation(); });
+    box.append(el('div', { class: 'mac' }, c, knob('macro' + i, 2)));
+  }
+  return box;
+}
 function buildSynth() {
   for (const k in knobs) delete knobs[k];
   const root = $('synth'); root.innerHTML = '';
@@ -131,7 +147,8 @@ function buildSynth() {
   const bar = el('div', { class: 'sbar' }, el('span', { class: 'ct', style: 'flex:0 0 auto' }, 'Synth patch'),
     sel(Object.keys(SPRESETS).map(k => [k, k]), cfg.synth.preset || '', v => { cfg.synth = synthPreset(v); pushSynth(); buildSynth(); }),
     el('span', { class: 'ct', style: 'flex:0 0 auto;margin-left:14px' }, 'Tempo'), knob('tempo', 2),
-    el('span', { class: 'note', style: 'margin:0 0 0 8px;flex:1' }, 'Every synced rate (LFOs, Mod FX, Gate) follows this tempo. Patches only change this face; saving an instrument saves its patch too.'));
+    ...(window.__JUCE__?.backend ? [el('label', { class: 'chk', title: 'Follow the project tempo (LFO, Mod FX and Gate sync)' }, Object.assign(el('input', { type: 'checkbox' }), { checked: !!o.tempo_daw, onchange: e => setOpt('tempo_daw', e.target.checked) }), 'DAW')] : []),
+    macroStrip());
   const G = el('div', { class: 'sgrid' });
   root.append(bar, G);
   const put = (c, span) => { c.classList.add('s' + span); G.append(c); return c; };

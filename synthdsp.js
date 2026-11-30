@@ -61,7 +61,7 @@ class Synth {
   constructor(E) {
     this.E = E; this.fs = E.fs;
     this.p = {}; this.o = {}; this.def = {}; this.mods = []; this.eff = {}; this.modTargets = new Set(); this.physActive = false;
-    this.src = { lfo1: 0, lfo2: 0, env1: 0, env2: 0, fol: 0, vel: 0, note: 0, mw: 0, rnd: 0, energy: 0, gate: 0 };
+    this.src = { lfo1: 0, lfo2: 0, env1: 0, env2: 0, fol: 0, vel: 0, note: 0, mw: 0, rnd: 0, energy: 0, gate: 0, m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, m6: 0, m7: 0, m8: 0 };
     this.lfo = [{ ph: 0, v: 0, sh: 0, tgt: 0, sm: 0 }, { ph: 0.25, v: 0, sh: 0, tgt: 0, sm: 0 }];
     this.env = [{ v: 0, st: 0 }, { v: 0, st: 0 }];
     this.folV = 0; this.nHeld = 0;
@@ -128,6 +128,7 @@ class Synth {
     { const fdb = 20 * Math.log10(this.folV + 1e-9); src.fol = Math.max(0, Math.min(1, (fdb + 36 + ((p.fol_gain ?? .5) - .5) * 24) / 36)); }
     let en = 0; for (const s of this.E.S) if (s.role !== 'symp') en += s.env; src.energy = Math.min(1, en * 4);
     src.gate = (o.gate_steps || [])[this.gateStep] ? 1 : 0;
+    for (let i = 1; i <= 8; i++) { const id = 'macro' + i; src['m' + i] = (this.modTargets.has(id) ? this.eff[id] : p[id]) || 0; } // macro knobs as sources
     // modulation
     const eff = this.eff;
     for (const id of this.modTargets) {

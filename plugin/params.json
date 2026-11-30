@@ -1,0 +1,2212 @@
+{
+ "params": [
+  {
+   "id": "m1",
+   "name": "Macro 1",
+   "path": "syn.macro1",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "m2",
+   "name": "Macro 2",
+   "path": "syn.macro2",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "m3",
+   "name": "Macro 3",
+   "path": "syn.macro3",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "m4",
+   "name": "Macro 4",
+   "path": "syn.macro4",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "m5",
+   "name": "Macro 5",
+   "path": "syn.macro5",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "m6",
+   "name": "Macro 6",
+   "path": "syn.macro6",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "m7",
+   "name": "Macro 7",
+   "path": "syn.macro7",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "m8",
+   "name": "Macro 8",
+   "path": "syn.macro8",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_src_lvl",
+   "name": "Pickup Pickup",
+   "path": "syn.src_lvl",
+   "min": 0,
+   "max": 2,
+   "def": 1,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_osc_lvl",
+   "name": "Osc Osc level",
+   "path": "syn.osc_lvl",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_osc_shape",
+   "name": "Osc Shape",
+   "path": "syn.osc_shape",
+   "min": 0,
+   "max": 1,
+   "def": 0.66,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_osc_semi",
+   "name": "Osc Pitch",
+   "path": "syn.osc_semi",
+   "min": -24,
+   "max": 24,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_osc_fine",
+   "name": "Osc Fine",
+   "path": "syn.osc_fine",
+   "min": -100,
+   "max": 100,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_f1_cut",
+   "name": "Filter 1 Cutoff",
+   "path": "syn.f1_cut",
+   "min": 20,
+   "max": 20000,
+   "def": 2000,
+   "log": true,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_f1_res",
+   "name": "Filter 1 Reso",
+   "path": "syn.f1_res",
+   "min": 0,
+   "max": 1,
+   "def": 0.2,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_f1_drive",
+   "name": "Filter 1 Drive",
+   "path": "syn.f1_drive",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_f1_vowel",
+   "name": "Filter 1 Vowel",
+   "path": "syn.f1_vowel",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_f1_mix",
+   "name": "Filter 1 Mix",
+   "path": "syn.f1_mix",
+   "min": 0,
+   "max": 1,
+   "def": 1,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_f2_cut",
+   "name": "Filter 2 Cutoff",
+   "path": "syn.f2_cut",
+   "min": 20,
+   "max": 20000,
+   "def": 6000,
+   "log": true,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_f2_res",
+   "name": "Filter 2 Reso",
+   "path": "syn.f2_res",
+   "min": 0,
+   "max": 1,
+   "def": 0.2,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_f2_drive",
+   "name": "Filter 2 Drive",
+   "path": "syn.f2_drive",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_f2_vowel",
+   "name": "Filter 2 Vowel",
+   "path": "syn.f2_vowel",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_f2_mix",
+   "name": "Filter 2 Mix",
+   "path": "syn.f2_mix",
+   "min": 0,
+   "max": 1,
+   "def": 1,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_mfx_time",
+   "name": "Mod FX Time",
+   "path": "syn.mfx_time",
+   "min": 0.2,
+   "max": 30,
+   "def": 3,
+   "log": true,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_mfx_depth",
+   "name": "Mod FX Depth",
+   "path": "syn.mfx_depth",
+   "min": 0,
+   "max": 1,
+   "def": 0.3,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_mfx_rate",
+   "name": "Mod FX Rate",
+   "path": "syn.mfx_rate",
+   "min": 0.02,
+   "max": 12,
+   "def": 0.5,
+   "log": true,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_mfx_fb",
+   "name": "Mod FX Feedback",
+   "path": "syn.mfx_fb",
+   "min": -0.95,
+   "max": 0.95,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_mfx_mix",
+   "name": "Mod FX Mix",
+   "path": "syn.mfx_mix",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_mfx_spread",
+   "name": "Mod FX Stereo",
+   "path": "syn.mfx_spread",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_ps_semi",
+   "name": "Pitch shift Shift",
+   "path": "syn.ps_semi",
+   "min": -24,
+   "max": 24,
+   "def": 12,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_ps_fine",
+   "name": "Pitch shift Fine",
+   "path": "syn.ps_fine",
+   "min": -100,
+   "max": 100,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_ps_mix",
+   "name": "Pitch shift Mix",
+   "path": "syn.ps_mix",
+   "min": 0,
+   "max": 1,
+   "def": 0.3,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_ps_fb",
+   "name": "Pitch shift Feedback",
+   "path": "syn.ps_fb",
+   "min": 0,
+   "max": 0.9,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_tempo",
+   "name": "Synth Tempo",
+   "path": "syn.tempo",
+   "min": 40,
+   "max": 240,
+   "def": 120,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_gate_depth",
+   "name": "Gate Depth",
+   "path": "syn.gate_depth",
+   "min": 0,
+   "max": 1,
+   "def": 1,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_gate_smooth",
+   "name": "Gate Smooth",
+   "path": "syn.gate_smooth",
+   "min": 1,
+   "max": 60,
+   "def": 5,
+   "log": true,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_amp_lvl",
+   "name": "Synth amp Level",
+   "path": "syn.amp_lvl",
+   "min": 0,
+   "max": 2,
+   "def": 1,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_amp_pan",
+   "name": "Synth amp Pan",
+   "path": "syn.amp_pan",
+   "min": -1,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_lfo1_rate",
+   "name": "LFO 1 Rate",
+   "path": "syn.lfo1_rate",
+   "min": 0.02,
+   "max": 20,
+   "def": 1,
+   "log": true,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_lfo2_rate",
+   "name": "LFO 2 Rate",
+   "path": "syn.lfo2_rate",
+   "min": 0.02,
+   "max": 20,
+   "def": 0.25,
+   "log": true,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_env1_a",
+   "name": "Env 1 Attack",
+   "path": "syn.env1_a",
+   "min": 0.001,
+   "max": 4,
+   "def": 0.005,
+   "log": true,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_env1_d",
+   "name": "Env 1 Decay",
+   "path": "syn.env1_d",
+   "min": 0.005,
+   "max": 4,
+   "def": 0.4,
+   "log": true,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_env1_s",
+   "name": "Env 1 Sustain",
+   "path": "syn.env1_s",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_env1_r",
+   "name": "Env 1 Release",
+   "path": "syn.env1_r",
+   "min": 0.005,
+   "max": 6,
+   "def": 0.5,
+   "log": true,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_env2_a",
+   "name": "Env 2 Attack",
+   "path": "syn.env2_a",
+   "min": 0.001,
+   "max": 4,
+   "def": 0.3,
+   "log": true,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_env2_d",
+   "name": "Env 2 Decay",
+   "path": "syn.env2_d",
+   "min": 0.005,
+   "max": 4,
+   "def": 0.8,
+   "log": true,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_env2_s",
+   "name": "Env 2 Sustain",
+   "path": "syn.env2_s",
+   "min": 0,
+   "max": 1,
+   "def": 0.7,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_env2_r",
+   "name": "Env 2 Release",
+   "path": "syn.env2_r",
+   "min": 0.005,
+   "max": 6,
+   "def": 1,
+   "log": true,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_fol_atk",
+   "name": "Follower Attack",
+   "path": "syn.fol_atk",
+   "min": 0.001,
+   "max": 0.2,
+   "def": 0.005,
+   "log": true,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_fol_rel",
+   "name": "Follower Release",
+   "path": "syn.fol_rel",
+   "min": 0.01,
+   "max": 1,
+   "def": 0.15,
+   "log": true,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "syn_fol_gain",
+   "name": "Follower Sensitivity",
+   "path": "syn.fol_gain",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_pos",
+   "name": "Pluck/bow position",
+   "path": "ex.pos",
+   "min": 0.02,
+   "max": 0.5,
+   "def": 0.02,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_pickStiff",
+   "name": "Pick stiffness",
+   "path": "ex.pickStiff",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_fingerSoft",
+   "name": "Finger softness",
+   "path": "ex.fingerSoft",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_hammerHard",
+   "name": "Hammer hardness",
+   "path": "ex.hammerHard",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_pressure",
+   "name": "Bow pressure",
+   "path": "ex.pressure",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_speed",
+   "name": "Bow speed",
+   "path": "ex.speed",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_attack",
+   "name": "Exciter attack",
+   "path": "ex.attack",
+   "min": 0.005,
+   "max": 2,
+   "def": 0.005,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_release",
+   "name": "Exciter release",
+   "path": "ex.release",
+   "min": 0.01,
+   "max": 2,
+   "def": 0.01,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_ebow",
+   "name": "E-bow strength",
+   "path": "ex.ebow",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_wind",
+   "name": "Wind speed",
+   "path": "ex.wind",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_gust",
+   "name": "Wind gustiness",
+   "path": "ex.gust",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_humanize",
+   "name": "Humanize",
+   "path": "ex.humanize",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_vibDepth",
+   "name": "Vibrato depth",
+   "path": "ex.vibDepth",
+   "min": 0,
+   "max": 60,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_vibRate",
+   "name": "Vibrato rate",
+   "path": "ex.vibRate",
+   "min": 2,
+   "max": 9,
+   "def": 2,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_vibDelay",
+   "name": "Vibrato fade-in",
+   "path": "ex.vibDelay",
+   "min": 0,
+   "max": 2,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_drone",
+   "name": "Drone level",
+   "path": "ex.drone",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_fretNoise",
+   "name": "Fret-hand noise",
+   "path": "ex.fretNoise",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ex_slideTime",
+   "name": "Slide speed",
+   "path": "ex.slideTime",
+   "min": 0.03,
+   "max": 0.5,
+   "def": 0.03,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "nk_buzz",
+   "name": "Fret buzz",
+   "path": "nk.buzz",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "nk_jawari",
+   "name": "Jawari",
+   "path": "nk.jawari",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "nk_glide",
+   "name": "Legato glide",
+   "path": "nk.glide",
+   "min": 0.001,
+   "max": 0.5,
+   "def": 0.001,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "nk_pbRange",
+   "name": "Pitch-bend range",
+   "path": "nk.pbRange",
+   "min": 0,
+   "max": 12,
+   "def": 0,
+   "log": false,
+   "step": 1,
+   "bool": false
+  },
+  {
+   "id": "nk_pressBend",
+   "name": "Press-bend range",
+   "path": "nk.pressBend",
+   "min": 0,
+   "max": 4,
+   "def": 0,
+   "log": false,
+   "step": 0.5,
+   "bool": false
+  },
+  {
+   "id": "nk_mute",
+   "name": "Key-up mute time",
+   "path": "nk.mute",
+   "min": 0.03,
+   "max": 2,
+   "def": 0.03,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "nk_coupling",
+   "name": "Bridge coupling",
+   "path": "nk.coupling",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "nk_sympC",
+   "name": "Sympathetic coupling",
+   "path": "nk.sympC",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "pk_mag",
+   "name": "Magnetic pickup",
+   "path": "pk.mag",
+   "min": 0,
+   "max": 1.5,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "pk_magPos",
+   "name": "Magnetic position",
+   "path": "pk.magPos",
+   "min": 0.02,
+   "max": 0.5,
+   "def": 0.02,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "pk_piezo",
+   "name": "Piezo pickup",
+   "path": "pk.piezo",
+   "min": 0,
+   "max": 1.5,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "pk_mic",
+   "name": "Microphone",
+   "path": "pk.mic",
+   "min": 0,
+   "max": 1.5,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "pk_master",
+   "name": "Output level",
+   "path": "pk.master",
+   "min": 0,
+   "max": 3,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "amp_on",
+   "name": "Amp on",
+   "path": "amp.on",
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "log": false,
+   "step": 1,
+   "bool": true
+  },
+  {
+   "id": "amp_gain",
+   "name": "Amp Gain",
+   "path": "amp.head.gain",
+   "min": 0,
+   "max": 10,
+   "def": 5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "amp_bass",
+   "name": "Amp Bass",
+   "path": "amp.head.bass",
+   "min": 0,
+   "max": 10,
+   "def": 5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "amp_mid",
+   "name": "Amp Middle",
+   "path": "amp.head.mid",
+   "min": 0,
+   "max": 10,
+   "def": 5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "amp_treble",
+   "name": "Amp Treble",
+   "path": "amp.head.treble",
+   "min": 0,
+   "max": 10,
+   "def": 5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "amp_presence",
+   "name": "Amp Presence",
+   "path": "amp.head.presence",
+   "min": 0,
+   "max": 10,
+   "def": 5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "amp_master",
+   "name": "Amp Master",
+   "path": "amp.head.master",
+   "min": 0,
+   "max": 10,
+   "def": 5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "amp_stages",
+   "name": "Amp Gain stages",
+   "path": "amp.head.stages",
+   "min": 1,
+   "max": 4,
+   "def": 2,
+   "log": false,
+   "step": 1,
+   "bool": false
+  },
+  {
+   "id": "amp_character",
+   "name": "Amp Clipping",
+   "path": "amp.head.character",
+   "min": 0,
+   "max": 1,
+   "def": 0.3,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "amp_bias",
+   "name": "Amp Bias",
+   "path": "amp.head.bias",
+   "min": 0,
+   "max": 1,
+   "def": 0.2,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "amp_tight",
+   "name": "Amp Low cut",
+   "path": "amp.head.tight",
+   "min": 20,
+   "max": 300,
+   "def": 70,
+   "log": true,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "amp_sag",
+   "name": "Amp Sag",
+   "path": "amp.head.sag",
+   "min": 0,
+   "max": 1,
+   "def": 0.3,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "amp_pdrive",
+   "name": "Amp Power drive",
+   "path": "amp.head.pdrive",
+   "min": 0,
+   "max": 1,
+   "def": 0.3,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "amp_resonance",
+   "name": "Amp Resonance",
+   "path": "amp.head.resonance",
+   "min": 0,
+   "max": 1,
+   "def": 0.3,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "amp_out",
+   "name": "Amp output",
+   "path": "amp.out",
+   "min": -24,
+   "max": 12,
+   "def": 0,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "cab_pos",
+   "name": "Cab mic position",
+   "path": "amp.cab.pos",
+   "min": 0,
+   "max": 1,
+   "def": 0.3,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "cab_dist",
+   "name": "Cab mic distance",
+   "path": "amp.cab.dist",
+   "min": 0,
+   "max": 1,
+   "def": 0.3,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped1_on",
+   "name": "Pedal 1 on",
+   "path": "ped.1.on",
+   "min": 0,
+   "max": 1,
+   "def": 1,
+   "log": false,
+   "step": 1,
+   "bool": true
+  },
+  {
+   "id": "ped1_k1",
+   "name": "Pedal 1 knob 1",
+   "path": "ped.1.1",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped1_k2",
+   "name": "Pedal 1 knob 2",
+   "path": "ped.1.2",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped1_k3",
+   "name": "Pedal 1 knob 3",
+   "path": "ped.1.3",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped1_k4",
+   "name": "Pedal 1 knob 4",
+   "path": "ped.1.4",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped1_k5",
+   "name": "Pedal 1 knob 5",
+   "path": "ped.1.5",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped1_k6",
+   "name": "Pedal 1 knob 6",
+   "path": "ped.1.6",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped1_k7",
+   "name": "Pedal 1 knob 7",
+   "path": "ped.1.7",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped2_on",
+   "name": "Pedal 2 on",
+   "path": "ped.2.on",
+   "min": 0,
+   "max": 1,
+   "def": 1,
+   "log": false,
+   "step": 1,
+   "bool": true
+  },
+  {
+   "id": "ped2_k1",
+   "name": "Pedal 2 knob 1",
+   "path": "ped.2.1",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped2_k2",
+   "name": "Pedal 2 knob 2",
+   "path": "ped.2.2",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped2_k3",
+   "name": "Pedal 2 knob 3",
+   "path": "ped.2.3",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped2_k4",
+   "name": "Pedal 2 knob 4",
+   "path": "ped.2.4",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped2_k5",
+   "name": "Pedal 2 knob 5",
+   "path": "ped.2.5",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped2_k6",
+   "name": "Pedal 2 knob 6",
+   "path": "ped.2.6",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped2_k7",
+   "name": "Pedal 2 knob 7",
+   "path": "ped.2.7",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped3_on",
+   "name": "Pedal 3 on",
+   "path": "ped.3.on",
+   "min": 0,
+   "max": 1,
+   "def": 1,
+   "log": false,
+   "step": 1,
+   "bool": true
+  },
+  {
+   "id": "ped3_k1",
+   "name": "Pedal 3 knob 1",
+   "path": "ped.3.1",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped3_k2",
+   "name": "Pedal 3 knob 2",
+   "path": "ped.3.2",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped3_k3",
+   "name": "Pedal 3 knob 3",
+   "path": "ped.3.3",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped3_k4",
+   "name": "Pedal 3 knob 4",
+   "path": "ped.3.4",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped3_k5",
+   "name": "Pedal 3 knob 5",
+   "path": "ped.3.5",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped3_k6",
+   "name": "Pedal 3 knob 6",
+   "path": "ped.3.6",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped3_k7",
+   "name": "Pedal 3 knob 7",
+   "path": "ped.3.7",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped4_on",
+   "name": "Pedal 4 on",
+   "path": "ped.4.on",
+   "min": 0,
+   "max": 1,
+   "def": 1,
+   "log": false,
+   "step": 1,
+   "bool": true
+  },
+  {
+   "id": "ped4_k1",
+   "name": "Pedal 4 knob 1",
+   "path": "ped.4.1",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped4_k2",
+   "name": "Pedal 4 knob 2",
+   "path": "ped.4.2",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped4_k3",
+   "name": "Pedal 4 knob 3",
+   "path": "ped.4.3",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped4_k4",
+   "name": "Pedal 4 knob 4",
+   "path": "ped.4.4",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped4_k5",
+   "name": "Pedal 4 knob 5",
+   "path": "ped.4.5",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped4_k6",
+   "name": "Pedal 4 knob 6",
+   "path": "ped.4.6",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped4_k7",
+   "name": "Pedal 4 knob 7",
+   "path": "ped.4.7",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped5_on",
+   "name": "Pedal 5 on",
+   "path": "ped.5.on",
+   "min": 0,
+   "max": 1,
+   "def": 1,
+   "log": false,
+   "step": 1,
+   "bool": true
+  },
+  {
+   "id": "ped5_k1",
+   "name": "Pedal 5 knob 1",
+   "path": "ped.5.1",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped5_k2",
+   "name": "Pedal 5 knob 2",
+   "path": "ped.5.2",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped5_k3",
+   "name": "Pedal 5 knob 3",
+   "path": "ped.5.3",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped5_k4",
+   "name": "Pedal 5 knob 4",
+   "path": "ped.5.4",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped5_k5",
+   "name": "Pedal 5 knob 5",
+   "path": "ped.5.5",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped5_k6",
+   "name": "Pedal 5 knob 6",
+   "path": "ped.5.6",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped5_k7",
+   "name": "Pedal 5 knob 7",
+   "path": "ped.5.7",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped6_on",
+   "name": "Pedal 6 on",
+   "path": "ped.6.on",
+   "min": 0,
+   "max": 1,
+   "def": 1,
+   "log": false,
+   "step": 1,
+   "bool": true
+  },
+  {
+   "id": "ped6_k1",
+   "name": "Pedal 6 knob 1",
+   "path": "ped.6.1",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped6_k2",
+   "name": "Pedal 6 knob 2",
+   "path": "ped.6.2",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped6_k3",
+   "name": "Pedal 6 knob 3",
+   "path": "ped.6.3",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped6_k4",
+   "name": "Pedal 6 knob 4",
+   "path": "ped.6.4",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped6_k5",
+   "name": "Pedal 6 knob 5",
+   "path": "ped.6.5",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped6_k6",
+   "name": "Pedal 6 knob 6",
+   "path": "ped.6.6",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped6_k7",
+   "name": "Pedal 6 knob 7",
+   "path": "ped.6.7",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped7_on",
+   "name": "Pedal 7 on",
+   "path": "ped.7.on",
+   "min": 0,
+   "max": 1,
+   "def": 1,
+   "log": false,
+   "step": 1,
+   "bool": true
+  },
+  {
+   "id": "ped7_k1",
+   "name": "Pedal 7 knob 1",
+   "path": "ped.7.1",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped7_k2",
+   "name": "Pedal 7 knob 2",
+   "path": "ped.7.2",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped7_k3",
+   "name": "Pedal 7 knob 3",
+   "path": "ped.7.3",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped7_k4",
+   "name": "Pedal 7 knob 4",
+   "path": "ped.7.4",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped7_k5",
+   "name": "Pedal 7 knob 5",
+   "path": "ped.7.5",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped7_k6",
+   "name": "Pedal 7 knob 6",
+   "path": "ped.7.6",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped7_k7",
+   "name": "Pedal 7 knob 7",
+   "path": "ped.7.7",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped8_on",
+   "name": "Pedal 8 on",
+   "path": "ped.8.on",
+   "min": 0,
+   "max": 1,
+   "def": 1,
+   "log": false,
+   "step": 1,
+   "bool": true
+  },
+  {
+   "id": "ped8_k1",
+   "name": "Pedal 8 knob 1",
+   "path": "ped.8.1",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped8_k2",
+   "name": "Pedal 8 knob 2",
+   "path": "ped.8.2",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped8_k3",
+   "name": "Pedal 8 knob 3",
+   "path": "ped.8.3",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped8_k4",
+   "name": "Pedal 8 knob 4",
+   "path": "ped.8.4",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped8_k5",
+   "name": "Pedal 8 knob 5",
+   "path": "ped.8.5",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped8_k6",
+   "name": "Pedal 8 knob 6",
+   "path": "ped.8.6",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  },
+  {
+   "id": "ped8_k7",
+   "name": "Pedal 8 knob 7",
+   "path": "ped.8.7",
+   "min": 0,
+   "max": 1,
+   "def": 0.5,
+   "log": false,
+   "step": 0,
+   "bool": false
+  }
+ ],
+ "pedals": {
+  "comp": [
+   {
+    "key": "thresh",
+    "min": -50,
+    "max": 0,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "ratio",
+    "min": 1,
+    "max": 20,
+    "log": true,
+    "round": false
+   },
+   {
+    "key": "attack",
+    "min": 0.1,
+    "max": 80,
+    "log": true,
+    "round": false
+   },
+   {
+    "key": "release",
+    "min": 20,
+    "max": 1000,
+    "log": true,
+    "round": false
+   },
+   {
+    "key": "makeup",
+    "min": 0,
+    "max": 24,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "blend",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   }
+  ],
+  "boost": [
+   {
+    "key": "gain",
+    "min": 0,
+    "max": 20,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "tone",
+    "min": -1,
+    "max": 1,
+    "log": false,
+    "round": false
+   }
+  ],
+  "od": [
+   {
+    "key": "drive",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "tone",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "level",
+    "min": -24,
+    "max": 12,
+    "log": false,
+    "round": false
+   }
+  ],
+  "dist": [
+   {
+    "key": "dist",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "filter",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "level",
+    "min": -24,
+    "max": 12,
+    "log": false,
+    "round": false
+   }
+  ],
+  "fuzz": [
+   {
+    "key": "sustain",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "tone",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "level",
+    "min": -24,
+    "max": 12,
+    "log": false,
+    "round": false
+   }
+  ],
+  "octave": [
+   {
+    "key": "fuzz",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "octave",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "level",
+    "min": -24,
+    "max": 12,
+    "log": false,
+    "round": false
+   }
+  ],
+  "crush": [
+   {
+    "key": "bits",
+    "min": 2,
+    "max": 16,
+    "log": false,
+    "round": true
+   },
+   {
+    "key": "down",
+    "min": 1,
+    "max": 40,
+    "log": true,
+    "round": true
+   },
+   {
+    "key": "mix",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   }
+  ],
+  "gate": [
+   {
+    "key": "thresh",
+    "min": -80,
+    "max": -10,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "release",
+    "min": 5,
+    "max": 500,
+    "log": true,
+    "round": false
+   },
+   {
+    "key": "range",
+    "min": 6,
+    "max": 80,
+    "log": false,
+    "round": false
+   }
+  ],
+  "geq": [
+   {
+    "key": "b0",
+    "min": -12,
+    "max": 12,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "b1",
+    "min": -12,
+    "max": 12,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "b2",
+    "min": -12,
+    "max": 12,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "b3",
+    "min": -12,
+    "max": 12,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "b4",
+    "min": -12,
+    "max": 12,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "b5",
+    "min": -12,
+    "max": 12,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "b6",
+    "min": -12,
+    "max": 12,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "level",
+    "min": -12,
+    "max": 12,
+    "log": false,
+    "round": false
+   }
+  ],
+  "phaser": [
+   {
+    "key": "rate",
+    "min": 0.05,
+    "max": 8,
+    "log": true,
+    "round": false
+   },
+   {
+    "key": "depth",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "center",
+    "min": 150,
+    "max": 3000,
+    "log": true,
+    "round": false
+   },
+   {
+    "key": "fb",
+    "min": 0,
+    "max": 0.9,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "mix",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   }
+  ],
+  "rotary": [
+   {
+    "key": "drive",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "balance",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "spread",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   }
+  ],
+  "delay": [
+   {
+    "key": "time",
+    "min": 20,
+    "max": 2000,
+    "log": true,
+    "round": false
+   },
+   {
+    "key": "fb",
+    "min": 0,
+    "max": 0.95,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "mix",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "tone",
+    "min": 600,
+    "max": 12000,
+    "log": true,
+    "round": false
+   },
+   {
+    "key": "wow",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   }
+  ],
+  "spring": [
+   {
+    "key": "decay",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "tone",
+    "min": 1000,
+    "max": 8000,
+    "log": true,
+    "round": false
+   },
+   {
+    "key": "mix",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   }
+  ],
+  "hall": [
+   {
+    "key": "size",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "damp",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "pre",
+    "min": 0,
+    "max": 200,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "width",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   },
+   {
+    "key": "mix",
+    "min": 0,
+    "max": 1,
+    "log": false,
+    "round": false
+   }
+  ]
+ }
+}

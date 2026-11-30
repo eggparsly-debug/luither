@@ -22,7 +22,7 @@ target_link_libraries(luither_render PRIVATE juce::juce_core juce::juce_recommen
 
 if (LUITHER_PLUGIN)
   # the single-file UI built by build.py, served to the plugin's web view
-  juce_add_binary_data(LuitherUI SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/../luither.html)
+  juce_add_binary_data(LuitherUI SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/../luither.html ${CMAKE_CURRENT_SOURCE_DIR}/params.json)
 
   juce_add_plugin(Luither
     COMPANY_NAME "eggparsly"

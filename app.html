@@ -15,7 +15,7 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.35 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden}
 button,select,input{font:inherit;color:inherit}
 #app{display:grid;grid-template-rows:auto 1fr auto;height:100vh}
-header{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:linear-gradient(#21180f,#1a130d);flex-wrap:wrap}
+header{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);background:linear-gradient(#21180f,#1a130d);flex-wrap:wrap}
 .logo{font-family:Fraunces,serif;font-size:22px;font-weight:700;letter-spacing:.5px;color:var(--brass2)}
 .logo small{font:500 11px "IBM Plex Mono",monospace;color:var(--dim);letter-spacing:2px;margin-left:8px;text-transform:uppercase}
 .faces{display:flex;gap:2px;background:#120d09;border:1px solid var(--line);border-radius:8px;padding:2px}
@@ -136,7 +136,7 @@ main.ampOn #amp{display:block}
 #synth{display:none;grid-column:1/-1;overflow:auto;padding:8px 12px;min-height:0}
 
 main.synthOn #synth{display:block}
-.sbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}.sbar .ssel{width:220px;margin:0}.sbar .knob{display:flex;align-items:center;gap:4px;width:auto}.sbar .knob svg{width:30px;height:30px;margin:0}.sbar .knob .kl{display:none}
+.sbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}.macros{display:flex;gap:6px;flex:1;min-width:0}.mac{display:flex;align-items:center;gap:2px;min-width:0;flex:1}.mac .chip{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;padding:3px 5px}.mac .kv{display:none}.mac .knob svg{width:26px;height:26px}.mac .mname{width:100%;font-size:11px;padding:2px 4px;background:#0e0a07;border:1px solid var(--line);border-radius:4px;color:var(--ink)}.sbar .ssel{width:220px;margin:0}.sbar .knob{display:flex;align-items:center;gap:4px;width:auto}.sbar .knob svg{width:30px;height:30px;margin:0}.sbar .knob .kl{display:none}
 .sgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:stretch}
 .sgrid .s2{grid-column:span 2}.sgrid .s3{grid-column:span 3}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:center;margin-bottom:4px}.two .ssel{margin:0}
@@ -1165,7 +1165,7 @@ function fillPresets(sel) {
 // ── undo / redo: every edit ends up in one of the push functions; snapshots are taken once things settle
 const hist = { list: [], i: -1, mute: 0, t: 0 };
 const snapCfg = () => JSON.stringify(cfg);
-function markEdit() { if (hist.mute || !cfg) return; clearTimeout(hist.t); hist.t = setTimeout(recordEdit, 350); }
+function markEdit() { syncHostSoon(); if (hist.mute || !cfg) return; clearTimeout(hist.t); hist.t = setTimeout(recordEdit, 350); }
 function recordEdit() { const s = snapCfg(); if (window.__JUCE__?.backend) window.__JUCE__.backend.emitEvent('cfg', s); if (hist.list[hist.i] === s) return; hist.list.length = hist.i + 1; hist.list.push(s); if (hist.list.length > 120) hist.list.shift(); hist.i = hist.list.length - 1; undoUI(); }
 function undoUI() { $('undoBtn').disabled = hist.i <= 0; $('redoBtn').disabled = hist.i >= hist.list.length - 1; }
 function stepHist(d) { clearTimeout(hist.t); recordEdit(); const j = hist.i + d; if (j < 0 || j >= hist.list.length) return; hist.i = j;
@@ -1257,8 +1257,27 @@ document.querySelectorAll('.faces button[data-face]').forEach(b => b.onclick = (
 fillPresets('f:Acoustic guitar');
 buildAll(); setPurity({}); renderInfo();
 requestAnimationFrame(() => { fit(); requestAnimationFrame(frame); });
+/*__HOSTPARAMS__*/
 // ── inside the Luither plugin (VST3): the C++ engine plays; this page is its editor. Same messages as the AudioWorklet.
-var pluginBoot = false;
+var pluginBoot = false, hostSyncQ = false;
+const HP = hostParams(), HPI = Object.fromEntries(HP.map(P => [P.id, P])), hpLast = {};
+// keep the DAW's parameters in step with the page: after any edit, send what changed (as automation gestures)
+function syncHost(silent) {
+  if (!window.__JUCE__?.backend) return; const ch = [];
+  for (const P of HP) { const v = hpGet(P); if (v == null || !isFinite(v)) continue; if (hpLast[P.id] === undefined || Math.abs(hpLast[P.id] - v) > 1e-9) { hpLast[P.id] = v; ch.push([P.id, v]); } }
+  if (ch.length) window.__JUCE__.backend.emitEvent('pset', { list: ch, silent: !!silent });
+}
+function syncHostSoon() { if (hostSyncQ || pluginBoot) return; hostSyncQ = true; requestAnimationFrame(() => { hostSyncQ = false; syncHost(false); }); }
+// the DAW moved parameters (automation, its own knobs): update the page without echoing back
+let ampRedrawQ = false;
+function hostChanged(list) {
+  let synthK = [], amp = false;
+  for (const [id, v] of list) { const P = HPI[id]; if (!P) continue; hpLast[id] = v; const area = hpSet(P, v); if (!area) continue;
+    if (area === 'synth') synthK.push(P.path.split('.')[1]); else if (area === 'amp') amp = true;
+    else { syncCtl(P.path); const ph = Object.keys(SPHYS).find(k => SPHYS[k].join('.') === P.path); if (ph) synthK.push(ph); } }
+  if (face === 'synth') synthK.forEach(k => renderKnob(k));
+  if (amp && face === 'amp' && !ampRedrawQ) { ampRedrawQ = true; setTimeout(() => { ampRedrawQ = false; if (face === 'amp') buildAmp(); }, 100); }
+}
 if (window.__JUCE__ && window.__JUCE__.backend) {
   const be = window.__JUCE__.backend;
   $('overlay').style.display = 'none'; $('midiPill').textContent = 'MIDI: from host'; $('midiPill').classList.add('ok');
@@ -1270,13 +1289,17 @@ if (window.__JUCE__ && window.__JUCE__.backend) {
     let loaded = false; if (d.cfg) { try { loadCfg(JSON.parse(d.cfg)); loaded = true; } catch (e) {} }
     if (!loaded) { pushAll(); clearTimeout(hist.t); recordEdit(); }
     pluginBoot = false; setPurity({});
+    // the DAW's parameter values win (automation may have moved them since the instrument was saved); then share ours
+    if (d.params) { hostChanged(d.params); pushAll(); }
+    syncHost(true);
   });
   be.addEventListener('viz', v => Object.assign(viz, v));
   // host MIDI: [kind, a, b] — 0 note on, 1 note off (for the on-screen keyboard), 2 controller (mod wheel, learned knobs)
   be.addEventListener('midi', list => { let kb = false;
     for (const [k, x, y] of list) { if (k === 0) { heldKeys.add(x); kb = true; } else if (k === 1) { heldKeys.delete(x); kb = true; } else if (k === 2) onMidi({ data: [0xB0, x, Math.round(y)] }); }
     if (kb) drawKb(); });
-  be.addEventListener('load', d => { if (!d.cfg) return; pluginBoot = true; try { loadCfg(JSON.parse(d.cfg)); } catch (e) {} pluginBoot = false; });
+  be.addEventListener('load', d => { if (!d.cfg) return; pluginBoot = true; try { loadCfg(JSON.parse(d.cfg)); } catch (e) {} pluginBoot = false; if (d.params) { hostChanged(d.params); pushAll(); } syncHost(true); });
+  be.addEventListener('param', list => hostChanged(list));
   be.emitEvent('hello', {});
 }
 </script>

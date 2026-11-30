@@ -15,7 +15,7 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.35 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden}
 button,select,input{font:inherit;color:inherit}
 #app{display:grid;grid-template-rows:auto 1fr auto;height:100vh}
-header{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:linear-gradient(#21180f,#1a130d);flex-wrap:wrap}
+header{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);background:linear-gradient(#21180f,#1a130d);flex-wrap:wrap}
 .logo{font-family:Fraunces,serif;font-size:22px;font-weight:700;letter-spacing:.5px;color:var(--brass2)}
 .logo small{font:500 11px "IBM Plex Mono",monospace;color:var(--dim);letter-spacing:2px;margin-left:8px;text-transform:uppercase}
 .faces{display:flex;gap:2px;background:#120d09;border:1px solid var(--line);border-radius:8px;padding:2px}
@@ -136,7 +136,7 @@ main.ampOn #amp{display:block}
 #synth{display:none;grid-column:1/-1;overflow:auto;padding:8px 12px;min-height:0}
 
 main.synthOn #synth{display:block}
-.sbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}.sbar .ssel{width:220px;margin:0}.sbar .knob{display:flex;align-items:center;gap:4px;width:auto}.sbar .knob svg{width:30px;height:30px;margin:0}.sbar .knob .kl{display:none}
+.sbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}.macros{display:flex;gap:6px;flex:1;min-width:0}.mac{display:flex;align-items:center;gap:2px;min-width:0;flex:1}.mac .chip{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;padding:3px 5px}.mac .kv{display:none}.mac .knob svg{width:26px;height:26px}.mac .mname{width:100%;font-size:11px;padding:2px 4px;background:#0e0a07;border:1px solid var(--line);border-radius:4px;color:var(--ink)}.sbar .ssel{width:220px;margin:0}.sbar .knob{display:flex;align-items:center;gap:4px;width:auto}.sbar .knob svg{width:30px;height:30px;margin:0}.sbar .knob .kl{display:none}
 .sgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:stretch}
 .sgrid .s2{grid-column:span 2}.sgrid .s3{grid-column:span 3}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:center;margin-bottom:4px}.two .ssel{margin:0}
@@ -394,7 +394,7 @@ class Synth {
   constructor(E) {
     this.E = E; this.fs = E.fs;
     this.p = {}; this.o = {}; this.def = {}; this.mods = []; this.eff = {}; this.modTargets = new Set(); this.physActive = false;
-    this.src = { lfo1: 0, lfo2: 0, env1: 0, env2: 0, fol: 0, vel: 0, note: 0, mw: 0, rnd: 0, energy: 0, gate: 0 };
+    this.src = { lfo1: 0, lfo2: 0, env1: 0, env2: 0, fol: 0, vel: 0, note: 0, mw: 0, rnd: 0, energy: 0, gate: 0, m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, m6: 0, m7: 0, m8: 0 };
     this.lfo = [{ ph: 0, v: 0, sh: 0, tgt: 0, sm: 0 }, { ph: 0.25, v: 0, sh: 0, tgt: 0, sm: 0 }];
     this.env = [{ v: 0, st: 0 }, { v: 0, st: 0 }];
     this.folV = 0; this.nHeld = 0;
@@ -461,6 +461,7 @@ class Synth {
     { const fdb = 20 * Math.log10(this.folV + 1e-9); src.fol = Math.max(0, Math.min(1, (fdb + 36 + ((p.fol_gain ?? .5) - .5) * 24) / 36)); }
     let en = 0; for (const s of this.E.S) if (s.role !== 'symp') en += s.env; src.energy = Math.min(1, en * 4);
     src.gate = (o.gate_steps || [])[this.gateStep] ? 1 : 0;
+    for (let i = 1; i <= 8; i++) { const id = 'macro' + i; src['m' + i] = (this.modTargets.has(id) ? this.eff[id] : p[id]) || 0; } // macro knobs as sources
     // modulation
     const eff = this.eff;
     for (const id of this.modTargets) {
@@ -2691,7 +2692,7 @@ function fillPresets(sel) {
 // \u2500\u2500 undo / redo: every edit ends up in one of the push functions; snapshots are taken once things settle
 const hist = { list: [], i: -1, mute: 0, t: 0 };
 const snapCfg = () => JSON.stringify(cfg);
-function markEdit() { if (hist.mute || !cfg) return; clearTimeout(hist.t); hist.t = setTimeout(recordEdit, 350); }
+function markEdit() { syncHostSoon(); if (hist.mute || !cfg) return; clearTimeout(hist.t); hist.t = setTimeout(recordEdit, 350); }
 function recordEdit() { const s = snapCfg(); if (window.__JUCE__?.backend) window.__JUCE__.backend.emitEvent('cfg', s); if (hist.list[hist.i] === s) return; hist.list.length = hist.i + 1; hist.list.push(s); if (hist.list.length > 120) hist.list.shift(); hist.i = hist.list.length - 1; undoUI(); }
 function undoUI() { $('undoBtn').disabled = hist.i <= 0; $('redoBtn').disabled = hist.i >= hist.list.length - 1; }
 function stepHist(d) { clearTimeout(hist.t); recordEdit(); const j = hist.i + d; if (j < 0 || j >= hist.list.length) return; hist.i = j;
@@ -2750,6 +2751,9 @@ const SP = {
   env1_a: ['Attack', .001, 4, .005, 1, 's'], env1_d: ['Decay', .005, 4, .4, 1, 's'], env1_s: ['Sustain', 0, 1, .5, 0, '%'], env1_r: ['Release', .005, 6, .5, 1, 's'],
   env2_a: ['Attack', .001, 4, .3, 1, 's'], env2_d: ['Decay', .005, 4, .8, 1, 's'], env2_s: ['Sustain', 0, 1, .7, 0, '%'], env2_r: ['Release', .005, 6, 1, 1, 's'],
   fol_atk: ['Attack', .001, .2, .005, 1, 's'], fol_rel: ['Release', .01, 1, .15, 1, 's'], fol_gain: ['Sensitivity', 0, 1, .5, 0, '%'],
+  // macros: one knob drives anything you drag it onto; the DAW can automate them
+  macro1: ['Macro 1', 0, 1, 0, 0, '%'], macro2: ['Macro 2', 0, 1, 0, 0, '%'], macro3: ['Macro 3', 0, 1, 0, 0, '%'], macro4: ['Macro 4', 0, 1, 0, 0, '%'],
+  macro5: ['Macro 5', 0, 1, 0, 0, '%'], macro6: ['Macro 6', 0, 1, 0, 0, '%'], macro7: ['Macro 7', 0, 1, 0, 0, '%'], macro8: ['Macro 8', 0, 1, 0, 0, '%'],
   // physical parameters live in the builder; the synth face shows and modulates them
   ph_pos: ['Pluck/bow position', .02, .5, .15, 0, '%'], ph_pressure: ['Bow pressure', 0, 1, .5, 0, '%'], ph_speed: ['Bow speed', 0, 1, .5, 0, '%'],
   ph_ebow: ['E-bow strength', 0, 1, .6, 0, '%'], ph_wind: ['Wind speed', 0, 1, .5, 0, '%'], ph_jawari: ['Jawari', 0, 1, 0, 0, '%'], ph_buzz: ['Fret buzz', 0, 1, 0, 0, '%'],
@@ -2759,7 +2763,10 @@ const SRC = {
   lfo1: ['LFO 1', '#7fc4b8', 1], lfo2: ['LFO 2', '#5fa8e0', 1], env1: ['Env 1', '#e9b65a'], env2: ['Env 2', '#e0805a'],
   fol: ['Follower', '#c58ce0'], vel: ['Velocity', '#9fd49a'], note: ['Note', '#d8d070'], mw: ['Mod wheel', '#f08a8a'],
   rnd: ['Random', '#b0b0b0'], energy: ['String energy', '#ff9e5e'], gate: ['Gate', '#80d0c0'],
+  m1: ['Macro 1', '#ffd166'], m2: ['Macro 2', '#ef8f6b'], m3: ['Macro 3', '#e86fa3'], m4: ['Macro 4', '#b48ef0'],
+  m5: ['Macro 5', '#6fa8f0'], m6: ['Macro 6', '#5fd0c8'], m7: ['Macro 7', '#8fd46a'], m8: ['Macro 8', '#d9d96a'],
 };
+const MACRO_NAMES = () => [1, 2, 3, 4, 5, 6, 7, 8].map(i => 'Macro ' + i);
 const SOPT = () => ({ osc_mode: 'layer', f1_on: false, f1_type: 'lp', f2_on: false, f2_type: 'hp', f_route: 'serial', mfx_on: false, ps_on: false,
   gate_on: false, gate_div: '1/16', lfo1_sync: 'free', lfo2_sync: 'free', mfx_sync: 'free', gate_steps: [1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1], lfo1_shape: 'sine', lfo1_retrig: false, lfo2_shape: 'smooth', lfo2_retrig: false });
 function synthDefault() {
@@ -2806,7 +2813,7 @@ function sGet(id) { const ph = SPHYS[id]; return ph ? cfg[ph[0]][ph[1]] : cfg.sy
 function sSet(id, v) {
   const ph = SPHYS[id];
   if (ph) { cfg[ph[0]][ph[1]] = v; ph[0] === 'ex' ? pushEx() : pushNk(); syncCtl(ph[0] + '.' + ph[1]); }
-  else { cfg.synth.p[id] = v; send('synth', { p: { [id]: v } }); }
+  else { cfg.synth.p[id] = v; send('synth', { p: { [id]: v } }); try { markEdit(); } catch (e) {} }
 }
 function sFmt(id, v) {
   const u = SP[id][5];
@@ -2824,8 +2831,8 @@ function sFmt(id, v) {
   return v.toFixed(2);
 }
 function pushSynth() { send('synth', { p: cfg.synth.p, o: cfg.synth.o, mods: cfg.synth.mods }); try { markEdit(); } catch (e) {} }
-function pushMods() { send('synth', { mods: cfg.synth.mods }); }
-function setOpt(k, v, rebuild) { cfg.synth.o[k] = v; send('synth', { o: { [k]: v } }); if (rebuild) buildSynth(); else drawSynthStatic(); }
+function pushMods() { send('synth', { mods: cfg.synth.mods }); try { markEdit(); } catch (e) {} }
+function setOpt(k, v, rebuild) { cfg.synth.o[k] = v; send('synth', { o: { [k]: v } }); try { markEdit(); } catch (e) {} if (rebuild) buildSynth(); else drawSynthStatic(); }
 
 // \u2500\u2500 knobs (value arc + one coloured arc per modulation + live dot) \u2500\u2500
 const knobs = {};
@@ -2922,6 +2929,22 @@ function syncSel(key, withFree) {
   const opts = (withFree ? [['free', 'Free (Hz)']] : []).concat(DIVS.map(d => [d, divLabel(d)]));
   return sel(opts, cfg.synth.o[key] || (withFree ? 'free' : '1/16'), v => setOpt(key, v, true));
 }
+// \u2500\u2500 macros: 8 knobs, each also a source chip. Drag a chip onto any knob (physical ones too); double-click the name to rename.
+// In the plugin they're automatable from the DAW, so one automation lane can sweep a whole set of knobs at once.
+function macroNames() { const o = cfg.synth.o; if (!Array.isArray(o.macro_names) || o.macro_names.length !== 8) o.macro_names = MACRO_NAMES(); return o.macro_names; }
+function macroStrip() {
+  const names = macroNames(), box = el('div', { class: 'macros', title: 'Macros: drag a chip onto knobs to assign; double-click a name to rename' });
+  for (let i = 1; i <= 8; i++) {
+    SRC['m' + i][0] = names[i - 1];
+    const c = chip('m' + i), lab = c.lastChild;
+    c.addEventListener('dblclick', e => { e.stopPropagation(); const inp = el('input', { class: 'mname', value: names[i - 1], maxlength: 18 });
+      lab.replaceWith(inp); inp.focus(); inp.select();
+      const done = () => { names[i - 1] = inp.value.trim() || 'Macro ' + i; setOpt('macro_names', names.slice(), true); };
+      inp.onkeydown = ev => { ev.stopPropagation(); if (ev.key === 'Enter') inp.blur(); }; inp.onblur = done; inp.onpointerdown = ev => ev.stopPropagation(); });
+    box.append(el('div', { class: 'mac' }, c, knob('macro' + i, 2)));
+  }
+  return box;
+}
 function buildSynth() {
   for (const k in knobs) delete knobs[k];
   const root = $('synth'); root.innerHTML = '';
@@ -2930,7 +2953,8 @@ function buildSynth() {
   const bar = el('div', { class: 'sbar' }, el('span', { class: 'ct', style: 'flex:0 0 auto' }, 'Synth patch'),
     sel(Object.keys(SPRESETS).map(k => [k, k]), cfg.synth.preset || '', v => { cfg.synth = synthPreset(v); pushSynth(); buildSynth(); }),
     el('span', { class: 'ct', style: 'flex:0 0 auto;margin-left:14px' }, 'Tempo'), knob('tempo', 2),
-    el('span', { class: 'note', style: 'margin:0 0 0 8px;flex:1' }, 'Every synced rate (LFOs, Mod FX, Gate) follows this tempo. Patches only change this face; saving an instrument saves its patch too.'));
+    ...(window.__JUCE__?.backend ? [el('label', { class: 'chk', title: 'Follow the project tempo (LFO, Mod FX and Gate sync)' }, Object.assign(el('input', { type: 'checkbox' }), { checked: !!o.tempo_daw, onchange: e => setOpt('tempo_daw', e.target.checked) }), 'DAW')] : []),
+    macroStrip());
   const G = el('div', { class: 'sgrid' });
   root.append(bar, G);
   const put = (c, span) => { c.classList.add('s' + span); G.append(c); return c; };
@@ -3401,8 +3425,80 @@ document.querySelectorAll('.faces button[data-face]').forEach(b => b.onclick = (
 fillPresets('f:Acoustic guitar');
 buildAll(); setPurity({}); renderInfo();
 requestAnimationFrame(() => { fit(); requestAnimationFrame(frame); });
+// \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 DAW automation: the parameters the plugin exposes to the host \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+// One list, used by the page (to keep the host in sync) and by the C++ plugin (plugin/params.json is generated from it).
+// IDs are permanent: a project's automation lanes are tied to them, so never rename or reuse one.
+const HOST_GROUP = { src: 'Pickup', osc: 'Osc', f1: 'Filter 1', f2: 'Filter 2', mfx: 'Mod FX', ps: 'Pitch shift', gate: 'Gate', amp: 'Synth amp',
+  lfo1: 'LFO 1', lfo2: 'LFO 2', env1: 'Env 1', env2: 'Env 2', fol: 'Follower', tempo: 'Synth' };
+// builder controls that the engine can change on the fly: [path, name, min, max, step]
+const HOST_BUILDER = [
+  ['ex.pos', 'Pluck/bow position', .02, .5, 0], ['ex.pickStiff', 'Pick stiffness', 0, 1, 0], ['ex.fingerSoft', 'Finger softness', 0, 1, 0], ['ex.hammerHard', 'Hammer hardness', 0, 1, 0],
+  ['ex.pressure', 'Bow pressure', 0, 1, 0], ['ex.speed', 'Bow speed', 0, 1, 0], ['ex.attack', 'Exciter attack', .005, 2, 0], ['ex.release', 'Exciter release', .01, 2, 0],
+  ['ex.ebow', 'E-bow strength', 0, 1, 0], ['ex.wind', 'Wind speed', 0, 1, 0], ['ex.gust', 'Wind gustiness', 0, 1, 0], ['ex.humanize', 'Humanize', 0, 1, 0],
+  ['ex.vibDepth', 'Vibrato depth', 0, 60, 0], ['ex.vibRate', 'Vibrato rate', 2, 9, 0], ['ex.vibDelay', 'Vibrato fade-in', 0, 2, 0], ['ex.drone', 'Drone level', 0, 1, 0],
+  ['ex.fretNoise', 'Fret-hand noise', 0, 1, 0], ['ex.slideTime', 'Slide speed', .03, .5, 0],
+  ['nk.buzz', 'Fret buzz', 0, 1, 0], ['nk.jawari', 'Jawari', 0, 1, 0], ['nk.glide', 'Legato glide', .001, .5, 0], ['nk.pbRange', 'Pitch-bend range', 0, 12, 1],
+  ['nk.pressBend', 'Press-bend range', 0, 4, .5], ['nk.mute', 'Key-up mute time', .03, 2, 0], ['nk.coupling', 'Bridge coupling', 0, 1, 0], ['nk.sympC', 'Sympathetic coupling', 0, 1, 0],
+  ['pk.mag', 'Magnetic pickup', 0, 1.5, 0], ['pk.magPos', 'Magnetic position', .02, .5, 0], ['pk.piezo', 'Piezo pickup', 0, 1.5, 0], ['pk.mic', 'Microphone', 0, 1.5, 0], ['pk.master', 'Output level', 0, 3, 0],
+];
+const HOST_PEDAL_SLOTS = 8, HOST_PEDAL_KNOBS = 7;
+function hostParams() {
+  const L = [], add = (id, name, path, min, max, def, o = {}) => L.push({ id, name, path, min, max, def, log: !!o.log, step: o.step || 0, bool: !!o.bool });
+  for (let i = 1; i <= 8; i++) add('m' + i, 'Macro ' + i, 'syn.macro' + i, 0, 1, 0);
+  for (const k in SP) { if (SPHYS[k] || k.startsWith('macro')) continue; const g = HOST_GROUP[k.split('_')[0]] || 'Synth';
+    add('syn_' + k, g + ' ' + SP[k][0], 'syn.' + k, SP[k][1], SP[k][2], SP[k][3], { log: SP[k][4] }); }
+  for (const [path, name, min, max, step] of HOST_BUILDER) add(path.replace('.', '_'), name, path, min, max, min, { step });
+  add('amp_on', 'Amp on', 'amp.on', 0, 1, 0, { bool: true, step: 1 });
+  for (const k in AHP) add('amp_' + k, 'Amp ' + AHP[k][0], 'amp.head.' + k, AHP[k][1], AHP[k][2], AHP[k][3], { step: AHP[k][4] || 0, log: k === 'tight' });
+  add('amp_out', 'Amp output', 'amp.out', -24, 12, 0); add('cab_pos', 'Cab mic position', 'amp.cab.pos', 0, 1, .3); add('cab_dist', 'Cab mic distance', 'amp.cab.dist', 0, 1, .3);
+  // pedals: by slot (left to right across the pre then post boards); knob k is the pedal's k-th knob, 0\u2013100% of its range
+  for (let s = 1; s <= HOST_PEDAL_SLOTS; s++) { add('ped' + s + '_on', 'Pedal ' + s + ' on', 'ped.' + s + '.on', 0, 1, 1, { bool: true, step: 1 });
+    for (let k = 1; k <= HOST_PEDAL_KNOBS; k++) add('ped' + s + '_k' + k, 'Pedal ' + s + ' knob ' + k, 'ped.' + s + '.' + k, 0, 1, .5); }
+  return L;
+}
+// pedal knob ranges, so the plugin can map 0\u20131 onto each pedal's own knobs
+function hostPedalDefs() { const d = {}; for (const t in PEDALS) d[t] = PEDALS[t].params.map(q => ({ key: q[0], min: q[2], max: q[3], log: !!q[5], round: q[6] === 'bit' || q[6] === '\u00d7' })); return d; }
+
+// read / write one parameter's real value in the instrument config
+function hpPedal(slot) { const a = cfg.amp; if (!a) return null; const all = [...(a.pre || []), ...(a.post || [])]; return all[slot - 1] || null; }
+function hpGet(P) {
+  const s = P.path.split('.');
+  if (s[0] === 'syn') return cfg.synth?.p?.[s[1]] ?? P.def;
+  if (s[0] === 'amp') { const a = cfg.amp || {}; if (s[1] === 'on') return a.on ? 1 : 0; if (s[1] === 'out') return a.out || 0; return (a[s[1]] || {})[s[2]] ?? P.def; }
+  if (s[0] === 'ped') { const d = hpPedal(+s[1]); if (!d) return null; if (s[2] === 'on') return d.on ? 1 : 0;
+    const q = PEDALS[d.type]?.params[+s[2] - 1]; if (!q) return null; const v = d.p[q[0]] ?? q[4]; return q[5] ? Math.log(v / q[2]) / Math.log(q[3] / q[2]) : (v - q[2]) / (q[3] - q[2]); }
+  return cfg[s[0]]?.[s[1]] ?? P.def;
+}
+function hpSet(P, v) {
+  const s = P.path.split('.');
+  if (s[0] === 'syn') { cfg.synth.p[s[1]] = v; return 'synth'; }
+  if (s[0] === 'amp') { const a = cfg.amp; if (s[1] === 'on') a.on = v >= .5; else if (s[1] === 'out') a.out = v; else a[s[1]][s[2]] = s[2] === 'stages' ? Math.round(v) : v; return 'amp'; }
+  if (s[0] === 'ped') { const d = hpPedal(+s[1]); if (!d) return null; if (s[2] === 'on') { d.on = v >= .5; return 'amp'; }
+    const q = PEDALS[d.type]?.params[+s[2] - 1]; if (!q) return null; let x = q[5] ? q[2] * Math.pow(q[3] / q[2], v) : q[2] + (q[3] - q[2]) * v;
+    if (q[6] === 'bit' || q[6] === '\u00d7') x = Math.round(x); d.p[q[0]] = x; return 'amp'; }
+  cfg[s[0]][s[1]] = v; return s[0];
+}
+
 // \u2500\u2500 inside the Luither plugin (VST3): the C++ engine plays; this page is its editor. Same messages as the AudioWorklet.
-var pluginBoot = false;
+var pluginBoot = false, hostSyncQ = false;
+const HP = hostParams(), HPI = Object.fromEntries(HP.map(P => [P.id, P])), hpLast = {};
+// keep the DAW's parameters in step with the page: after any edit, send what changed (as automation gestures)
+function syncHost(silent) {
+  if (!window.__JUCE__?.backend) return; const ch = [];
+  for (const P of HP) { const v = hpGet(P); if (v == null || !isFinite(v)) continue; if (hpLast[P.id] === undefined || Math.abs(hpLast[P.id] - v) > 1e-9) { hpLast[P.id] = v; ch.push([P.id, v]); } }
+  if (ch.length) window.__JUCE__.backend.emitEvent('pset', { list: ch, silent: !!silent });
+}
+function syncHostSoon() { if (hostSyncQ || pluginBoot) return; hostSyncQ = true; requestAnimationFrame(() => { hostSyncQ = false; syncHost(false); }); }
+// the DAW moved parameters (automation, its own knobs): update the page without echoing back
+let ampRedrawQ = false;
+function hostChanged(list) {
+  let synthK = [], amp = false;
+  for (const [id, v] of list) { const P = HPI[id]; if (!P) continue; hpLast[id] = v; const area = hpSet(P, v); if (!area) continue;
+    if (area === 'synth') synthK.push(P.path.split('.')[1]); else if (area === 'amp') amp = true;
+    else { syncCtl(P.path); const ph = Object.keys(SPHYS).find(k => SPHYS[k].join('.') === P.path); if (ph) synthK.push(ph); } }
+  if (face === 'synth') synthK.forEach(k => renderKnob(k));
+  if (amp && face === 'amp' && !ampRedrawQ) { ampRedrawQ = true; setTimeout(() => { ampRedrawQ = false; if (face === 'amp') buildAmp(); }, 100); }
+}
 if (window.__JUCE__ && window.__JUCE__.backend) {
   const be = window.__JUCE__.backend;
   $('overlay').style.display = 'none'; $('midiPill').textContent = 'MIDI: from host'; $('midiPill').classList.add('ok');
@@ -3414,13 +3510,17 @@ if (window.__JUCE__ && window.__JUCE__.backend) {
     let loaded = false; if (d.cfg) { try { loadCfg(JSON.parse(d.cfg)); loaded = true; } catch (e) {} }
     if (!loaded) { pushAll(); clearTimeout(hist.t); recordEdit(); }
     pluginBoot = false; setPurity({});
+    // the DAW's parameter values win (automation may have moved them since the instrument was saved); then share ours
+    if (d.params) { hostChanged(d.params); pushAll(); }
+    syncHost(true);
   });
   be.addEventListener('viz', v => Object.assign(viz, v));
   // host MIDI: [kind, a, b] \u2014 0 note on, 1 note off (for the on-screen keyboard), 2 controller (mod wheel, learned knobs)
   be.addEventListener('midi', list => { let kb = false;
     for (const [k, x, y] of list) { if (k === 0) { heldKeys.add(x); kb = true; } else if (k === 1) { heldKeys.delete(x); kb = true; } else if (k === 2) onMidi({ data: [0xB0, x, Math.round(y)] }); }
     if (kb) drawKb(); });
-  be.addEventListener('load', d => { if (!d.cfg) return; pluginBoot = true; try { loadCfg(JSON.parse(d.cfg)); } catch (e) {} pluginBoot = false; });
+  be.addEventListener('load', d => { if (!d.cfg) return; pluginBoot = true; try { loadCfg(JSON.parse(d.cfg)); } catch (e) {} pluginBoot = false; if (d.params) { hostChanged(d.params); pushAll(); } syncHost(true); });
+  be.addEventListener('param', list => hostChanged(list));
   be.emitEvent('hello', {});
 }
 </script>

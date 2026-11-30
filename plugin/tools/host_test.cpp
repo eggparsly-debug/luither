@@ -24,6 +24,9 @@ int main(int argc, char** argv) {
   auto* ce = xml->getChildByName("IComponent"); ce->deleteAllTextElements(); ce->addTextElement(nc.toBase64Encoding());
   juce::MemoryBlock mb; juce::AudioProcessor::copyXmlToBinary(*xml, mb); inst->setStateInformation(mb.getData(), (int) mb.getSize());
   inst->setPlayConfigDetails(0, 2, 48000, 512); inst->prepareToPlay(48000, 512);
+  auto params = inst->getParameters(); std::printf("%d automatable parameters, e.g. '%s', '%s', '%s'\n", params.size(), params[0]->getName(64).toRawUTF8(), params[40]->getName(64).toRawUTF8(), params[params.size() - 1]->getName(64).toRawUTF8());
+  // optional: automate one parameter (by name) to a normalised value, as a DAW lane would
+  if (argc > 6) for (auto* p : params) if (p->getName(64) == juce::String(argv[5])) { p->setValue((float) std::atof(argv[6])); std::printf("automating '%s' -> %s\n", argv[5], p->getCurrentValueAsText().toRawUTF8()); }
   int note = std::atoi(argv[3]); std::vector<float> out; juce::AudioBuffer<float> buf(2, 512);
   for (int b = 0; b < 48000 * 3 / 512; b++) { juce::MidiBuffer mid; if (b == 0) mid.addEvent(juce::MidiMessage::noteOn(1, note, (juce::uint8) 102), 0);
     if (b == 48000 * 2 / 512) mid.addEvent(juce::MidiMessage::controllerEvent(1, 1, 127), 10);

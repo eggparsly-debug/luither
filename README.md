@@ -61,6 +61,18 @@ There are 23 factory presets, including guitars, bass, violin family, harps, sit
 | `app.html` | Main page, builder UI, and drawing |
 | `build.py` | Inlines everything into the single-file `luither.html` |
 
+## Macros and DAW automation
+
+- **Macros:** the synth face has 8 macro knobs. Drag a macro's chip onto any knob, including the physical ones, to assign it. One macro can drive many knobs, each by its own amount. Double-click a name to rename it.
+- **Automation:** the plugin exposes 163 automatable parameters to Cakewalk:
+  - the 8 macros
+  - every synth-face knob
+  - the exciter, neck, and pickup controls that can change while playing
+  - the amp head, output, and cab mic
+  - 8 pedal slots, each with on/off and up to 7 knobs, numbered left to right across the boards
+- **How it behaves:** moving a control in the window writes automation, and playback moves the window's controls. Automation also works with the window closed. Parameter IDs are permanent (`hostparams.js`), so automation lanes keep working across updates.
+- **DAW tempo:** tick the *DAW* box next to Tempo to make LFO, Mod FX, and Gate sync follow the project tempo.
+
 ## The plugin (`plugin/`)
 
 - **`Source/LuitherEngine.h`:** a line-for-line C++ port of the four JS DSP files. Rendered through the same messages, it matches the browser engine across all 23 instrument presets and the synth, amp, and pedal paths: correlation 1.000 on the deterministic presets, and within the browser's own run-to-run variation where the browser adds randomness. It also uses about one-sixth of the CPU.

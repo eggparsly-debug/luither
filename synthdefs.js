@@ -14,6 +14,9 @@ const SP = {
   env1_a: ['Attack', .001, 4, .005, 1, 's'], env1_d: ['Decay', .005, 4, .4, 1, 's'], env1_s: ['Sustain', 0, 1, .5, 0, '%'], env1_r: ['Release', .005, 6, .5, 1, 's'],
   env2_a: ['Attack', .001, 4, .3, 1, 's'], env2_d: ['Decay', .005, 4, .8, 1, 's'], env2_s: ['Sustain', 0, 1, .7, 0, '%'], env2_r: ['Release', .005, 6, 1, 1, 's'],
   fol_atk: ['Attack', .001, .2, .005, 1, 's'], fol_rel: ['Release', .01, 1, .15, 1, 's'], fol_gain: ['Sensitivity', 0, 1, .5, 0, '%'],
+  // macros: one knob drives anything you drag it onto; the DAW can automate them
+  macro1: ['Macro 1', 0, 1, 0, 0, '%'], macro2: ['Macro 2', 0, 1, 0, 0, '%'], macro3: ['Macro 3', 0, 1, 0, 0, '%'], macro4: ['Macro 4', 0, 1, 0, 0, '%'],
+  macro5: ['Macro 5', 0, 1, 0, 0, '%'], macro6: ['Macro 6', 0, 1, 0, 0, '%'], macro7: ['Macro 7', 0, 1, 0, 0, '%'], macro8: ['Macro 8', 0, 1, 0, 0, '%'],
   // physical parameters live in the builder; the synth face shows and modulates them
   ph_pos: ['Pluck/bow position', .02, .5, .15, 0, '%'], ph_pressure: ['Bow pressure', 0, 1, .5, 0, '%'], ph_speed: ['Bow speed', 0, 1, .5, 0, '%'],
   ph_ebow: ['E-bow strength', 0, 1, .6, 0, '%'], ph_wind: ['Wind speed', 0, 1, .5, 0, '%'], ph_jawari: ['Jawari', 0, 1, 0, 0, '%'], ph_buzz: ['Fret buzz', 0, 1, 0, 0, '%'],
@@ -23,7 +26,10 @@ const SRC = {
   lfo1: ['LFO 1', '#7fc4b8', 1], lfo2: ['LFO 2', '#5fa8e0', 1], env1: ['Env 1', '#e9b65a'], env2: ['Env 2', '#e0805a'],
   fol: ['Follower', '#c58ce0'], vel: ['Velocity', '#9fd49a'], note: ['Note', '#d8d070'], mw: ['Mod wheel', '#f08a8a'],
   rnd: ['Random', '#b0b0b0'], energy: ['String energy', '#ff9e5e'], gate: ['Gate', '#80d0c0'],
+  m1: ['Macro 1', '#ffd166'], m2: ['Macro 2', '#ef8f6b'], m3: ['Macro 3', '#e86fa3'], m4: ['Macro 4', '#b48ef0'],
+  m5: ['Macro 5', '#6fa8f0'], m6: ['Macro 6', '#5fd0c8'], m7: ['Macro 7', '#8fd46a'], m8: ['Macro 8', '#d9d96a'],
 };
+const MACRO_NAMES = () => [1, 2, 3, 4, 5, 6, 7, 8].map(i => 'Macro ' + i);
 const SOPT = () => ({ osc_mode: 'layer', f1_on: false, f1_type: 'lp', f2_on: false, f2_type: 'hp', f_route: 'serial', mfx_on: false, ps_on: false,
   gate_on: false, gate_div: '1/16', lfo1_sync: 'free', lfo2_sync: 'free', mfx_sync: 'free', gate_steps: [1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1], lfo1_shape: 'sine', lfo1_retrig: false, lfo2_shape: 'smooth', lfo2_retrig: false });
 function synthDefault() {

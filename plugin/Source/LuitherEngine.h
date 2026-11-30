@@ -278,9 +278,9 @@ struct AmpHead {
   void block() { v = { { "in", pkIn }, { "out", pkOut }, { "sag", sag } }; pkIn *= .9; pkOut *= .9; }
 };
 struct Cab {
-  double fs; std::vector<Biq> f[2]; DL room[2]; Biq rlp[2]; double rd[2] {}, rm = 0, l = 0, r = 0;
+  double fs; std::vector<Biq> f[2]; DL room[2]; Biq rlp[2]; double rd[2] {}, rm = 0, l = 0, r = 0; juce::var c;
   explicit Cab(double s) : fs(s), room { DL((int) std::ceil(s * .02)), DL((int) std::ceil(s * .02)) } {}
-  void set(const juce::var& c) { auto d = cabDesign(c); for (int k = 0; k < 2; k++) { f[k].resize(d.size()); for (size_t i = 0; i < d.size(); i++) f[k][i].set(d[i].t, d[i].f, d[i].q, d[i].g, fs); rlp[k].set(BQ::lp, 3000, .7, 0, fs); }
+  void set(const juce::var& cc) { c = cc; auto d = cabDesign(c); for (int k = 0; k < 2; k++) { f[k].resize(d.size()); for (size_t i = 0; i < d.size(); i++) f[k][i].set(d[i].t, d[i].f, d[i].q, d[i].g, fs); rlp[k].set(BQ::lp, 3000, .7, 0, fs); }
     double dist = num(c, "dist", .3); rd[0] = fs * (.0035 + dist * .009); rd[1] = fs * (.0047 + dist * .011); rm = dist * .45; }
   double one(double x, int k) { for (auto& q : f[k]) x = q.run(x); room[k].put(x); return x + rlp[k].run(room[k].get(rd[k])) * rm; }
   void run(double L, double R) { l = r = one((L + R) * .5, 0); }
@@ -303,9 +303,10 @@ struct AmpRack {
     if (auto* arr = a["pre"].getArray()) for (auto& d : *arr) if (auto* p = mk(d)) pre.push_back(p);
     if (auto* arr = a["post"].getArray()) for (auto& d : *arr) if (auto* p = mk(d)) post.push_back(p);
     for (auto it = inst.begin(); it != inst.end();) { if (std::find(keep.begin(), keep.end(), it->second.get()) == keep.end()) it = inst.erase(it); else ++it; }
-    on = flag(a, "on"); cabOn = has(a, "cab") && flag(a["cab"], "on", true); if (has(a, "head")) head.set(a["head"]); if (has(a, "cab")) cab.set(a["cab"]);
+    on = flag(a, "on"); cabOn = has(a, "cab") && flag(a["cab"], "on", true); if (has(a, "head")) head.set(a["head"].clone()); if (has(a, "cab")) cab.set(a["cab"].clone());
     out = dbToLin(numOr(a, "out", 0)); trim = dbToLin(numOr(a, "trim", 0)); }
   void block(int n) { for (auto* p : pre) p->block(n); for (auto* p : post) p->block(n); if (on) head.block(); }
+  Pedal* slot(int s) { if (s < 0) return nullptr; if (s < (int) pre.size()) return pre[(size_t) s]; s -= (int) pre.size(); return s < (int) post.size() ? post[(size_t) s] : nullptr; } // 0-based, pre then post
   void chain(std::vector<Pedal*>& list, double L, double R) {
     for (auto* p : list) { double tgt = p->on ? 1 : 0; p->mix += (tgt - p->mix) * xf; if (p->mix < 1e-4 && !p->on) { p->mix = 0; continue; }
       p->run(L, R); double m = p->mix; L = L + (p->l - L) * m; R = R + (p->r - R) * m; }
@@ -351,8 +352,8 @@ struct Filter { SVF s[2]; SVF fm[2][3];
 struct Engine;
 // a synth parameter definition (from synthDefs())
 struct PDef { double min = 0, max = 1; bool log = false; };
-static const char* SRC_NAMES[] = { "lfo1", "lfo2", "env1", "env2", "fol", "vel", "note", "mw", "rnd", "energy", "gate" };
-enum SrcI { S_LFO1, S_LFO2, S_ENV1, S_ENV2, S_FOL, S_VEL, S_NOTE, S_MW, S_RND, S_ENERGY, S_GATE, S_N };
+static const char* SRC_NAMES[] = { "lfo1", "lfo2", "env1", "env2", "fol", "vel", "note", "mw", "rnd", "energy", "gate", "m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8" };
+enum SrcI { S_LFO1, S_LFO2, S_ENV1, S_ENV2, S_FOL, S_VEL, S_NOTE, S_MW, S_RND, S_ENERGY, S_GATE, S_M1, S_M2, S_M3, S_M4, S_M5, S_M6, S_M7, S_M8, S_N };
 inline int srcIndex(const std::string& s) { for (int i = 0; i < S_N; i++) if (s == SRC_NAMES[i]) return i; return -1; }
 struct Mod { int s; std::string d; double a; };
 
@@ -445,15 +446,20 @@ struct ExP { Ex type = Ex::pick; double pos = .15, pickStiff = .6, fingerSoft = 
     if (has(v, "bowChange")) bowChange = flag(v, "bowChange"); N("humanize", humanize); N("vibDepth", vibDepth); N("vibDelay", vibDelay); N("vibRate", vibRate); N("ebow", ebow); N("wind", wind); N("gust", gust); N("drone", drone);
     N("fretNoise", fretNoise); if (has(v, "slideTime")) { double s = num(v, "slideTime", 0); slideTime = s != 0 ? s : .12; }
     if (has(v, "fretter")) { fretter = str(v, "fretter"); if (fretter.empty()) fretter = "fingers"; } slideFr = fretter == "slide"; if (has(v, "slideMat")) slideMat = str(v, "slideMat"); }
-  double* key(const std::string& k) { if (k == "pos") return &pos; if (k == "pressure") return &pressure; if (k == "speed") return &speed; if (k == "ebow") return &ebow; if (k == "wind") return &wind; return nullptr; }
+  double* key(const std::string& k) { if (k == "pos") return &pos; if (k == "pressure") return &pressure; if (k == "speed") return &speed; if (k == "ebow") return &ebow; if (k == "wind") return &wind;
+    if (k == "pickStiff") return &pickStiff; if (k == "fingerSoft") return &fingerSoft; if (k == "hammerHard") return &hammerHard; if (k == "attack") return &attack; if (k == "release") return &release;
+    if (k == "humanize") return &humanize; if (k == "vibDepth") return &vibDepth; if (k == "vibDelay") return &vibDelay; if (k == "vibRate") return &vibRate; if (k == "gust") return &gust;
+    if (k == "drone") return &drone; if (k == "fretNoise") return &fretNoise; if (k == "slideTime") return &slideTime; return nullptr; }
 };
 struct NkP { bool frets = true; double buzz = 0, jawari = 0; std::string legato = "smart"; double thr = 4, glide = .01, pbRange = 2, pressBend = 2; bool dampOpen = false; double mute = .25, coupling = .5, sympC = .3;
   void apply(const juce::var& v) { auto N = [&](const char* k, double& x) { if (has(v, k)) x = num(v, k, x); };
     if (has(v, "frets")) frets = flag(v, "frets"); N("buzz", buzz); N("jawari", jawari); if (has(v, "legato")) legato = str(v, "legato"); N("thr", thr); N("glide", glide); N("pbRange", pbRange); N("pressBend", pressBend);
     if (has(v, "dampOpen")) dampOpen = flag(v, "dampOpen"); N("mute", mute); N("coupling", coupling); N("sympC", sympC); }
-  double* key(const std::string& k) { if (k == "jawari") return &jawari; if (k == "buzz") return &buzz; return nullptr; }
+  double* key(const std::string& k) { if (k == "jawari") return &jawari; if (k == "buzz") return &buzz; if (k == "glide") return &glide; if (k == "pbRange") return &pbRange; if (k == "pressBend") return &pressBend;
+    if (k == "mute") return &mute; if (k == "coupling") return &coupling; if (k == "sympC") return &sympC; if (k == "thr") return &thr; return nullptr; }
 };
 struct PkP { double mag = 0, magPos = .12, piezo = .3, mic = .8, master = .8, scale = 0;
+  double* key(const std::string& k) { if (k == "mag") return &mag; if (k == "magPos") return &magPos; if (k == "piezo") return &piezo; if (k == "mic") return &mic; if (k == "master") return &master; return nullptr; }
   void apply(const juce::var& v) { auto N = [&](const char* k, double& x) { if (has(v, k)) x = num(v, k, x); }; N("mag", mag); N("magPos", magPos); N("piezo", piezo); N("mic", mic); N("master", master); N("scale", scale); } };
 
 struct Delay { std::vector<float> b = std::vector<float>(DMAX, 0.f); int w = 0; double last = 0;
@@ -633,6 +639,7 @@ inline void Synth::block(int n) {
   double en = 0; for (auto& s : E->S) if (s->role != R_SYMP) en += s->env; src[S_ENERGY] = std::min(1.0, en * 4);
   steps.clear(); if (auto* arr = o["gate_steps"].getArray()) for (auto& x : *arr) steps.push_back(x.isBool() ? (bool) x : (double) x != 0);
   src[S_GATE] = gateStep < (int) steps.size() && steps[gateStep] ? 1 : 0;
+  for (int i = 0; i < 8; i++) { static const std::string M[8] = { "macro1", "macro2", "macro3", "macro4", "macro5", "macro6", "macro7", "macro8" }; double v = isTarget(M[i]) ? eff[M[i]] : Pq(M[i], 0); src[S_M1 + i] = std::isfinite(v) ? v : 0; }
   for (auto& id : modTargets) { double nv = toN(id, base(id)); for (auto& m : mods) if (m.d == id) nv += m.a * (m.s >= 0 ? src[m.s] : 0); eff[id] = fromN(id, nv); eff["n_" + id] = clamp01(nv); }
   if (physActive) { static const char* PH[] = { "ph_pos", "ph_pressure", "ph_speed", "ph_ebow", "ph_wind", "ph_jawari", "ph_buzz" };
     for (auto* id : PH) { std::string sid = id, key = sid.substr(3); double val = isTarget(sid) ? eff[sid] : (sid == "ph_jawari" || sid == "ph_buzz" ? *E->nkBase.key(key) : *E->exBase.key(key));
