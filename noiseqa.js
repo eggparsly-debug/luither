@@ -5,7 +5,7 @@ let seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return see
 const MAT = { bronze: { decay: 8, bright: .14, stiff: .2, magnetic: .4 }, steel: { decay: 9, bright: .08, stiff: .35, magnetic: 1 } };
 const mk = (note, mat, g, w) => ({ role: 'stopped', note, range: 19, mat: MAT[mat], gauge: g, wound: w, tension: .5 });
 function render(ex, ev, sec = 1.536) {
-  seed = 1; const p = new P(); p.seed = 22222;
+  seed = 1; const p = new P(); p.seed = 22222; p.fnTest = !process.env.LIVE;
   p.msg({ t: 'strings', v: [mk(40, 'bronze', .9, 1), mk(45, 'bronze', .75, 1), mk(50, 'bronze', .6, 1), mk(55, 'bronze', .45, 1), mk(59, 'steel', .3, 0), mk(64, 'steel', .2, 0)] });
   const m = []; for (let i = 0; i < 16; i++) m.push({ f: 180 * (1 + i * .7), q: 50, amp: 1 / (1 + i * .3), pan: 0 }); m.push({ f: 110, q: 25, amp: 1.2, pan: 0 }); p.msg({ t: 'modes', v: m });
   p.msg({ t: 'pk', v: { piezo: .3, mic: .9, mag: 0 } }); p.msg({ t: 'ex', v: ex }); p.msg({ t: 'nk', v: { thr: 12, glide: .01 } });

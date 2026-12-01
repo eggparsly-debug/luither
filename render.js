@@ -16,7 +16,9 @@ vm.runInContext(`var __msgs = []; cfg = PRESETS[__pre](); if (__patch) (new Func
   var sp = synthPreset(__syn || 'Init (clean)'); p.msg({ t: 'synth', v: { p: sp.p, o: sp.o, mods: sp.mods } }); if (__amp) { var A = ampPreset(__amp, ampDefault()); A.on = true; if (__pedals) { A.pre = __pedals.split(',').map(t => { const q = newPedal(t); q.on = true; return q; }); } p.msg({ t: 'amp', v: A }); }`, ctx);
 if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, JSON.stringify(ctx.__msgs));
 const p = ctx.p, N = Math.round(+tot * sr), M = new Float32Array(N), off = Math.round(+hold * sr);
-p.msg({ t: 'on', n: +note, v: +vel }); let sent = false;
+const phrase = process.env.PHRASE ? JSON.parse(process.env.PHRASE) : null; let pe = 0; // [[seconds, 'on'|'off', note, vel], …]
+if (!phrase) p.msg({ t: 'on', n: +note, v: +vel }); let sent = !!phrase;
 for (let i = 0; i < N; i += 128) { if (!sent && i >= off) { p.msg({ t: 'off', n: +note }); sent = true; }
+  while (phrase && pe < phrase.length && phrase[pe][0] * sr <= i) { const [, k, n, v] = phrase[pe++]; p.msg(k === 'on' ? { t: 'on', n, v } : { t: 'off', n }); }
   const l = new Float32Array(128), r = new Float32Array(128); p.process([], [[l, r]]); for (let k = 0; k < 128 && i + k < N; k++) M[i + k] = (l[k] + r[k]) / 2; }
 fs.writeFileSync(out, Buffer.from(M.buffer)); if (process.env.DBG) console.log(vm.runInContext("[globalThis.__jc, globalThis.__jp, p.jaw]", ctx));

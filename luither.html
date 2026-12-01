@@ -844,13 +844,15 @@ const FNOISE = {
   clank:    [[4300, 14, .05, .55, 1], [2150, 12, .04, .45, 1], [1150, 2, .004, .3, 0]],    // slide landing on the strings
   slidelift:[[3000, 3, .006, .3, 0]],
 };
-const FN_SCALE = { hammer: 2.2, pull: 2.2, lift: 3, press: 5, clack: 9, unclack: 6, clank: 12, slidelift: 3 }; // measured against the notes (see noiseqa)
+const FN_PROB = { press: .3, lift: .45, unclack: .7, slidelift: .6 }; // how often a touch is audible at all
+const FN_STR = .5, FN_BODY = 1, FN_AIR = .12, SQ_STR = 5.2, SQ_AIR = 1; // where hand noise goes (string / body / air), see fretNoise
+const FN_SCALE = { hammer: 1.24, pull: .7, lift: 1.26, press: 3.4, clack: 5, unclack: 3.4, clank: 10, slidelift: 1.8 }; // measured against the notes (see noiseqa)
 const SLIDES = { glass: { f: 1700, q: 1.1, g: .7, ring: .8 }, brass: { f: 3300, q: 2, g: 1.25, ring: 1.3 }, steel: { f: 2600, q: 1.7, g: 1, ring: 1.1 } };
 class Str {
   constructor(E) {
     this.E = E; this.neck = new Delay(); this.br = new Delay();
     this.hist = new Float32Array(DMAX); this.hw = 0; this.magD = 10;
-    this.lp = 0; this.apx = new Float64Array(4); this.apy = new Float64Array(4); this.Bo = 0; this.hf = 25; this.fOpen = 110; this.mw = 0; this.jpk = 0; this.jy = 0; this.jm = 0; this.jPi = 0; this.jPo = 0; this.rn = 0; this.xa = 0;
+    this.lp = 0; this.apx = new Float64Array(4); this.apy = new Float64Array(4); this.Bo = 0; this.hf = 25; this.fOpen = 110; this.mw = 0; this.jpk = 0; this.jy = 0; this.jm = 0; this.jPi = 0; this.jPo = 0; this.rn = 0; this.xa = 0; this.fin = 0; this.sqP = 1; this.sqW = 0;
     this.freq = 110; this.target = 110; this.gc = 1; this.note = 45; this.g = 0.99;
     this.stack = []; this.held = false; this.pend = false; this.lastUse = 0;
     this.pulse = null; this.pi = 0; this.cont = 0; this.contT = 0; this.bowDir = 1; this.bowAmp = 1;
@@ -1031,8 +1033,10 @@ class Str {
       const fr = ex.fretter || 'fingers', amt = ex.fretNoise ?? .5; let lvl = 0, f = 1500, q = 6;
       const sliding = this.sliding || this.slideSteps; // hammer-ons don't squeak; only hands sliding along the string do
       if (this.held && this.role === 'stopped' && fr !== 'keys' && sliding && rate > .03 && amt > 0) {
-        if (fr === 'slide') { const sl = SLIDES[ex.slideMat] || SLIDES.steel; lvl = Math.min(1, rate / 2.5) * (this.wound ? 1 : .3) * sl.g * amt * .3; f = sl.f * (.8 + Math.min(.6, rate * .15)); q = sl.q; }
+        if (fr === 'slide') { const sl = SLIDES[ex.slideMat] || SLIDES.steel; lvl = Math.min(1, rate / 2.5) * (this.wound ? 1 : .1) * sl.g * amt * .3; f = sl.f * (.8 + Math.min(.6, rate * .15)); q = sl.q; }
         else { lvl = Math.min(1, rate / 3) * (this.wound ? 1 : .1) * amt * .56; f = 1200 + Math.min(4200, rate * 700); q = 7; } }
+      if (lvl > 0 && this.sqT === 0) this.sqP = .35 + 1.1 * (E.noise() + .5) * (E.noise() + .5); // each slide has its own finger pressure
+      this.sqW += (E.noise() * 2 - this.sqW) * .25; lvl *= (this.sqP || 1) * (1 + .6 * this.sqW); f *= 1 + .12 * this.sqW; if (lvl < 0) lvl = 0;
       this.sqT = lvl * .02 * Math.sqrt(SRR); if (lvl > 0 || this.sqL > 1e-6) { const r = Math.exp(-Math.PI * f / (q * fs)); this.sqA1 = 2 * r * Math.cos(2 * Math.PI * f / fs); this.sqA2 = r * r; this.sqB = (1 - r * r) * .5; }
     }
     this.rms = Math.sqrt(this.acc / n); this.acc = 0;
@@ -1144,13 +1148,22 @@ class LuitherProc extends AudioWorkletProcessor {
     this.derive();
     this.port.onmessage = e => this.msg(e.data);
   }
+  // Hand noise, played like a hand rather than a sample: not every touch makes a sound, no two sound alike, and each one
+  // is heard the way it happens on a real instrument. Clicks and scrapes go INTO the string at the fret (so the string's own
+  // resonances colour them and the pickups hear them as string motion); low thumps go into the neck and body; only a little
+  // reaches the microphone through the air.
   fretNoise(type, v, s) {
     const amt = this.ex.fretNoise ?? .5, spec = FNOISE[type]; if (!spec || amt <= 0 || this.fn.length > 24) return;
+    const u = () => this.noise() + .5, test = this.fnTest; // a separate random stream from the plucks
+    if (!test && u() > (FN_PROB[type] ?? 1)) return;
     const fs = this.fs, sl = type === 'clank' || type === 'slidelift' ? (SLIDES[this.ex.slideMat] || SLIDES.steel) : null;
-    const a = Math.min(1.2, v) * amt * .045 * (FN_SCALE[type] || 1) * (s && s.wound && (type === 'pull' || type === 'lift') ? 1.4 : 1) * (sl ? sl.ring : 1);
-    this.fn.push({ t: 0, len: Math.round(fs * .08), parts: spec.map(([f, q, dec, gain, imp]) => { f *= .94 + Math.random() * .12;
+    const spread = test ? 1 : Math.exp((u() + u() + u() - 1.5) * 1.1); // most touches quiet, now and then a louder one (\u2248 \u00b15 dB)
+    const a = Math.min(1.2, v) * amt * .045 * (FN_SCALE[type] || 1) * (s && s.wound && (type === 'pull' || type === 'lift') ? 1.4 : 1) * (sl ? sl.ring : 1) * spread;
+    if (s) { s.idle = false; s.wake(); }
+    this.fn.push({ t: test ? 0 : -Math.round(u() * .006 * fs), len: Math.round(fs * .08), s, parts: spec.map(([f, q, dec, gain, imp]) => {
+      f *= test ? 1 : .85 + .3 * u(); q *= test ? 1 : .8 + .4 * u(); dec *= test ? 1 : .7 + .6 * u(); gain *= test ? 1 : .6 + .8 * u();
       const r = imp ? Math.exp(-1 / (dec * fs)) : Math.exp(-Math.PI * f / (q * fs));
-      return { a1: 2 * r * Math.cos(2 * Math.PI * f / fs), a2: r * r, b0: imp ? (1 - r * r) * 4 : (1 - r * r) * .5, g: gain * a, imp, ed: Math.exp(-1 / (dec * fs)), e: 1, y1: 0, y2: 0, x1: 0, x2: 0 }; }) });
+      return { a1: 2 * r * Math.cos(2 * Math.PI * f / fs), a2: r * r, b0: imp ? (1 - r * r) * 4 : (1 - r * r) * .5, g: gain * a, imp, body: f < 800, ed: Math.exp(-1 / (dec * fs)), e: 1, y1: 0, y2: 0, x1: 0, x2: 0 }; }) });
   }
   noise() { this.seed = (this.seed * 1664525 + 1013904223) >>> 0; return this.seed / 4294967296 - 0.5; }
   derive() {
@@ -1286,11 +1299,12 @@ class LuitherProc extends AudioWorkletProcessor {
     const mg = pk.mag * 0.6, pz = pk.piezo, mic = pk.mic; let mast = pk.master * 2.5;
     const dc = this.dc; mast *= TRIM[this.ex.type] || 1;
     for (let i = 0; i < n; i++) {
-      let bm = 0, bsy = 0, mgs = 0, oscSum = 0, ringSum = 0, nz = 0;
+      let bm = 0, bsy = 0, mgs = 0, oscSum = 0, ringSum = 0, nzB = 0, nzA = 0;
       // fretting-hand noise: one-shot events + continuous squeak/scrape
       for (let j = this.fn.length - 1; j >= 0; j--) { const ev = this.fn[j];
-        for (const q of ev.parts) { const x = q.imp ? (ev.t === 0 ? 1 : 0) : this.noise() * q.e; q.e *= q.ed;
-          const y = q.b0 * (x - q.x2) + q.a1 * q.y1 - q.a2 * q.y2; q.x2 = q.x1; q.x1 = x; q.y2 = q.y1; q.y1 = y; nz += y * q.g; }
+        if (ev.t >= 0) for (const q of ev.parts) { const x = q.imp ? (ev.t === 0 ? 1 : 0) : this.noise() * q.e; q.e *= q.ed;
+          const y = q.b0 * (x - q.x2) + q.a1 * q.y1 - q.a2 * q.y2; q.x2 = q.x1; q.x1 = x; q.y2 = q.y1; q.y1 = y; const o = y * q.g;
+          if (q.body || !ev.s) nzB += o * FN_BODY; else ev.s.fin += o * FN_STR; nzA += o * FN_AIR; }
         if (++ev.t >= ev.len) this.fn.splice(j, 1); }
       const feed = this.sympFeed;
       for (let k = 0; k < nS; k++) {
@@ -1299,8 +1313,8 @@ class LuitherProc extends AudioWorkletProcessor {
         if (s.role === 'symp') { if (s.idle) s.wake(); s.idle = false; const o = s.tick(feed); bsy += o; if (s.mag > 0) mgs += s.magOut(o) * 0.5; }
         else {
           if (s.sqT > 0 || s.sqL > 1e-6) { s.sqL += (s.sqT - s.sqL) * .002; const x = this.noise() * s.sqL, y = s.sqB * (x - s.sqx2) + s.sqA1 * s.sq1 - s.sqA2 * s.sq2;
-            s.sqx2 = s.sqx1; s.sqx1 = x; s.sq2 = s.sq1; s.sq1 = y; nz += y * 6; }
-          const o = s.tick(0); bm += o; if (s.mag > 0) mgs += s.magOut(o);
+            s.sqx2 = s.sqx1; s.sqx1 = x; s.sq2 = s.sq1; s.sq1 = y; s.fin += y * SQ_STR; nzA += y * SQ_AIR; } // the windings rubbing make the string itself squeal
+          const o = s.tick(s.fin); s.fin = 0; bm += o; if (s.mag > 0) mgs += s.magOut(o);
           if (oscOn && s.role !== 'drone') { // the synth oscillator follows each string's pitch and loudness
             const ao = o < 0 ? -o : o; s.oenv += (ao - s.oenv) * (ao > s.oenv ? 0.02 * SRK : 0.0006 * SRK);
             const dt = s.cf * oscMul; s.oph += dt; if (s.oph >= 1) s.oph -= 1;
@@ -1309,7 +1323,7 @@ class LuitherProc extends AudioWorkletProcessor {
         }
       }
       this.sympFeed = bm * sc;
-      const bin = (bm + bsy + nz * .4) * cpl;
+      const bin = (bm + bsy + nzB * .4) * cpl;
       let bl = 0, br = 0; const bx = bin - this.bin2; this.bin2 = this.bin1; this.bin1 = bin;
       for (let k = 0; k < nM; k++) {
         const m = M[k]; const y = m.b0 * bx + m.a1 * m.y1 - m.a2 * m.y2;
@@ -1318,7 +1332,7 @@ class LuitherProc extends AudioWorkletProcessor {
       const bs = bm + bsy, p = bs * 0.5 + (bl + br) * 0.04, direct = bs * 0.06;
       // magnetic pickup coil + cable: resonant low-pass around 3.8 kHz, like a real single-coil's inductance
       { const v3 = mgs - this.pb, v1 = this.pa1 * this.pa + this.pa2 * v3, v2 = this.pb + this.pa2 * this.pa + this.pa3 * v3; this.pa = 2 * v1 - this.pa; this.pb = 2 * v2 - this.pb; mgs = v2 * 1.6; }
-      const nzo = nz * (mic * .45 + pz * .35 + mg * .5); // the hand is near the pickups and the player's ear
+      const nzo = nzA * (mic * .45 + pz * .2); // what reaches the mic through the air (magnetic pickups only hear the string)
       let l = mgs * mg + p * pz + (bl + direct) * mic + nzo;
       let r = mgs * mg + p * pz + (br + direct) * mic + nzo;
       // DC blockers

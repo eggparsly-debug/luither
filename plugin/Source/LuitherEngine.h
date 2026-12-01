@@ -475,7 +475,9 @@ inline const std::vector<FNPart>* fnoiseSpec(const std::string& t) {
     { "clack", { { 900, 6, .012, 1, 1 }, { 2400, 4, .004, .45, 1 }, { 260, 1, .006, .4, 0 } } }, { "unclack", { { 700, 5, .01, .45, 1 }, { 240, 1, .005, .25, 0 } } },
     { "clank", { { 4300, 14, .05, .55, 1 }, { 2150, 12, .04, .45, 1 }, { 1150, 2, .004, .3, 0 } } }, { "slidelift", { { 3000, 3, .006, .3, 0 } } } };
   auto it = F.find(t); return it == F.end() ? nullptr : &it->second; }
-inline double fnScale(const std::string& t) { if (t == "hammer" || t == "pull") return 2.2; if (t == "lift") return 3; if (t == "press") return 5; if (t == "clack") return 9; if (t == "unclack") return 6; if (t == "clank") return 12; if (t == "slidelift") return 3; return 1; }
+inline double fnScale(const std::string& t) { if (t == "hammer") return 1.24; if (t == "pull") return .7; if (t == "lift") return 1.26; if (t == "press") return 3.4; if (t == "clack") return 5; if (t == "unclack") return 3.4; if (t == "clank") return 10; if (t == "slidelift") return 1.8; return 1; }
+inline double fnProb(const std::string& t) { if (t == "press") return .3; if (t == "lift") return .45; if (t == "unclack") return .7; if (t == "slidelift") return .6; return 1; }
+constexpr double FN_STR = .5, FN_BODY = 1, FN_AIR = .12, SQ_STR = 5.2, SQ_AIR = 1;
 struct Slide { double f, q, g, ring; };
 inline Slide slideOf(const std::string& m) { if (m == "glass") return { 1700, 1.1, .7, .8 }; if (m == "brass") return { 3300, 2, 1.25, 1.3 }; return { 2600, 1.7, 1, 1.1 }; }
 
@@ -484,6 +486,7 @@ struct Str {
   double lp = 0, apx[4] {}, apy[4] {}, Bo = 0, hf = 25, fOpen = 110; int mw = 0; double jpk = 0, jy = 0, jm = 0, jPi = 0, jPo = 0, rn = 0;
   double freq = 110, target = 110, gc = 1, note = 45, g = .99; std::vector<double> stack; bool held = false, pend = false; double lastUse = 0;
   std::vector<float> pulse; size_t pi = 0; bool hasPulse = false; double cont = 0, contT = 0, bowDir = 1, bowAmp = 1;
+  double fin = 0, sqP = 1, sqW = 0;
   double damp = 1, wantDamp = 0, env = 0, acc = 0, rms = 0, t = 0, vib = 1, vph, drift = 0, b1 = 0, b2 = 0, bpA1 = 0, bpA2 = 0, bpG = 0;
   Role role = R_STOPPED; double open = 45, range = 12, mag = 0; int awake = 0; double sqL = 0, sqT = 0, sq1 = 0, sq2 = 0, sqx1 = 0, sqx2 = 0, sqA1 = 0, sqA2 = 0, sqB = 0, pf = 0, oph, oenv = 0, cf = 110, bj = 0;
   bool harm = false; double touch = 45, d = .2, apA = -.2, comp = 1, tm = .05, decay = 5, el = 0, elC = 0; bool wound = false, idle = false, sliding = false;
@@ -501,14 +504,14 @@ struct Str {
 };
 
 struct Mode { double y1 = 0, y2 = 0, e = 0, a1 = 0, a2 = 0, b0 = 0, aL = 0, aR = 0; };
-struct FnEvent { int t = 0, len = 0; int np = 0; struct Part { double a1, a2, b0, g, ed, e, y1, y2, x1, x2; bool imp; } parts[3]; };
+struct FnEvent { int t = 0, len = 0; int np = 0; Str* s = nullptr; struct Part { double a1, a2, b0, g, ed, e, y1, y2, x1, x2; bool imp, body; } parts[3]; };
 
 struct Engine {
   double fs; std::vector<std::unique_ptr<Str>> S; std::vector<Mode> modes;
   ExP ex, exBase; NkP nk, nkBase; PkP pk;
   std::vector<double> held; std::map<double, int> map; std::map<double, double> nvel; bool sus = false; double bendSemis = 0, bendMul = 1, clock = 0;
   double sympFeed = 0, dc[8] {}, lim = 1, limMin = 1, dcA, dcB; double frame = 0, lastOn = -1e9, bin1 = 0, bin2 = 0; std::vector<FnEvent> fn; double pa = 0, pb = 0, pa1, pa2, pa3, limRel; int blk = 0;
-  uint32_t seed = 22222; double gustV = 0, gustT = 0, gustTarget = 0;
+  uint32_t seed = 22222; double gustV = 0, gustT = 0, gustTarget = 0; bool fnTest = false;
   double bowSlope = 1, bowMax = .1, grit = 0, atkC = 0, relC = 0, beta = .15, jRel = 0, jLeak = 0, jMean = 0, jEn = 0, jaw = 0, tune = 1, buzz = 0;
   double SRR, SRK; std::unique_ptr<Synth> syn; std::unique_ptr<AmpRack> rack;
   explicit Engine(double sampleRate) : fs(sampleRate) {
@@ -521,12 +524,19 @@ struct Engine {
     jRel = std::exp(-1 / (.03 * fs)); jLeak = 1 - 2 * PI * 15 / fs; jMean = 1 - std::exp(-2 * PI * 8 / fs); jEn = 1 - std::exp(-1 / (.04 * fs)); jaw = nk.jawari;
     tune = ex.type == Ex::bow ? 0.9855 : ex.type == Ex::ebow ? 0.99 : 1; buzz = nk.frets ? nk.buzz : 0; }
   void fretNoise(const std::string& type, double v, Str* s) {
+    // see dsp.js fretNoise: probabilistic, varied, routed through the string / body / air
     double amt = ex.fretNoise; auto* spec = fnoiseSpec(type); if (!spec || amt <= 0 || fn.size() > 24) return;
+    auto u = [this] { return noise() + .5; };
+    if (!fnTest && u() > fnProb(type)) return;
     bool isSl = type == "clank" || type == "slidelift"; Slide sl = slideOf(ex.slideMat);
-    double a = std::min(1.2, v) * amt * .045 * fnScale(type) * (s && s->wound && (type == "pull" || type == "lift") ? 1.4 : 1) * (isSl ? sl.ring : 1);
-    FnEvent ev; ev.t = 0; ev.len = (int) jsRound(fs * .08); ev.np = (int) spec->size();
-    for (int i = 0; i < ev.np; i++) { auto P = (*spec)[i]; double f = P.f * (.94 + rnd()() * .12); double r = P.imp ? std::exp(-1 / (P.dec * fs)) : std::exp(-PI * f / (P.q * fs));
-      ev.parts[i] = { 2 * r * std::cos(2 * PI * f / fs), r * r, P.imp ? (1 - r * r) * 4 : (1 - r * r) * .5, P.gain * a, std::exp(-1 / (P.dec * fs)), 1, 0, 0, 0, 0, P.imp }; }
+    double spread = 1; if (!fnTest) { double a1 = u(), a2 = u(), a3 = u(); spread = std::exp((a1 + a2 + a3 - 1.5) * 1.1); }
+    double a = std::min(1.2, v) * amt * .045 * fnScale(type) * (s && s->wound && (type == "pull" || type == "lift") ? 1.4 : 1) * (isSl ? sl.ring : 1) * spread;
+    if (s) { s->idle = false; s->wake(); }
+    FnEvent ev; ev.t = fnTest ? 0 : -(int) jsRound(u() * .006 * fs); ev.len = (int) jsRound(fs * .08); ev.np = (int) spec->size(); ev.s = s;
+    for (int i = 0; i < ev.np; i++) { auto P = (*spec)[i]; double f = P.f, q = P.q, dec = P.dec, gain = P.gain;
+      if (!fnTest) { f *= .85 + .3 * u(); q *= .8 + .4 * u(); dec *= .7 + .6 * u(); gain *= .6 + .8 * u(); }
+      double r = P.imp ? std::exp(-1 / (dec * fs)) : std::exp(-PI * f / (q * fs));
+      ev.parts[i] = { 2 * r * std::cos(2 * PI * f / fs), r * r, P.imp ? (1 - r * r) * 4 : (1 - r * r) * .5, gain * a, std::exp(-1 / (dec * fs)), 1, 0, 0, 0, 0, P.imp, f < 800 }; }
     fn.push_back(ev); }
   void msg(const juce::var& d) {
     auto t = str(d, "t"); auto v = d["v"];
@@ -750,8 +760,10 @@ inline void Str::block(int n) {
     if (slideSteps.on) { auto& st = slideSteps; st.cnt += n; while (st.cnt >= st.per && slideSteps.on) { st.cnt -= st.per; if (st.cur == st.to) { slideSteps.on = false; break; } st.cur += st.dir; setNote(st.cur, .002); } }
     auto& fr = ex.fretter; double amt = ex.fretNoise, lvl = 0, f = 1500, q = 6; bool sl = sliding || slideSteps.on;
     if (held && role == R_STOPPED && fr != "keys" && sl && rate > .03 && amt > 0) {
-      if (fr == "slide") { auto S = slideOf(ex.slideMat); lvl = std::min(1.0, rate / 2.5) * (wound ? 1 : .3) * S.g * amt * .3; f = S.f * (.8 + std::min(.6, rate * .15)); q = S.q; }
+      if (fr == "slide") { auto S = slideOf(ex.slideMat); lvl = std::min(1.0, rate / 2.5) * (wound ? 1 : .1) * S.g * amt * .3; f = S.f * (.8 + std::min(.6, rate * .15)); q = S.q; }
       else { lvl = std::min(1.0, rate / 3) * (wound ? 1 : .1) * amt * .56; f = 1200 + std::min(4200.0, rate * 700); q = 7; } }
+    if (lvl > 0 && sqT == 0) { double n1 = E->noise() + .5, n2 = E->noise() + .5; sqP = .35 + 1.1 * n1 * n2; }
+    sqW += (E->noise() * 2 - sqW) * .25; lvl *= sqP * (1 + .6 * sqW); f *= 1 + .12 * sqW; if (lvl < 0) lvl = 0;
     sqT = lvl * .02 * std::sqrt(E->SRR); if (lvl > 0 || sqL > 1e-6) { double r = std::exp(-PI * f / (q * fs)); sqA1 = 2 * r * std::cos(2 * PI * f / fs); sqA2 = r * r; sqB = (1 - r * r) * .5; } }
   rms = std::sqrt(acc / n); acc = 0; awake -= n;
   bool quiet = awake <= 0 && env < 2e-6 && rms < 1e-6 && !hasPulse && cont == 0 && contT == 0;
@@ -797,25 +809,26 @@ inline void Engine::process(float* L, float* R, int n) {
   if ((gustT -= n) <= 0) { gustT = 2000 + rnd()() * 6000; gustTarget = rnd()() * 2 - 0.6; } gustV += (gustTarget - gustV) * 0.02;
   double cpl = nk.coupling * 0.6, sc = nk.sympC * 0.1 * SRK, mg = pk.mag * 0.6, pz = pk.piezo, mic = pk.mic, mast = pk.master * 2.5 * TRIM(ex.type);
   for (int i = 0; i < n; i++) {
-    double bm = 0, bsy = 0, mgs = 0, oscSum = 0, ringSum = 0, nz = 0;
+    double bm = 0, bsy = 0, mgs = 0, oscSum = 0, ringSum = 0, nzB = 0, nzA = 0;
     for (int j = (int) fn.size() - 1; j >= 0; j--) { auto& ev = fn[j];
-      for (int pI = 0; pI < ev.np; pI++) { auto& q = ev.parts[pI]; double x = q.imp ? (ev.t == 0 ? 1 : 0) : noise() * q.e; q.e *= q.ed;
-        double y = q.b0 * (x - q.x2) + q.a1 * q.y1 - q.a2 * q.y2; q.x2 = q.x1; q.x1 = x; q.y2 = q.y1; q.y1 = y; nz += y * q.g; }
+      if (ev.t >= 0) for (int pI = 0; pI < ev.np; pI++) { auto& q = ev.parts[pI]; double x = q.imp ? (ev.t == 0 ? 1 : 0) : noise() * q.e; q.e *= q.ed;
+        double y = q.b0 * (x - q.x2) + q.a1 * q.y1 - q.a2 * q.y2; q.x2 = q.x1; q.x1 = x; q.y2 = q.y1; q.y1 = y; double o = y * q.g;
+        if (q.body || !ev.s) nzB += o * FN_BODY; else ev.s->fin += o * FN_STR; nzA += o * FN_AIR; }
       if (++ev.t >= ev.len) fn.erase(fn.begin() + j); }
     double feed = sympFeed;
     for (int k = 0; k < nS; k++) { auto& s = *S[k];
       if (s.idle && (s.role != R_SYMP || (feed < 1e-7 && feed > -1e-7))) continue;
       if (s.role == R_SYMP) { if (s.idle) s.wake(); s.idle = false; double o = s.tick(feed); bsy += o; if (s.mag > 0) mgs += s.magOut(o) * 0.5; }
-      else { if (s.sqT > 0 || s.sqL > 1e-6) { s.sqL += (s.sqT - s.sqL) * .002; double x = noise() * s.sqL, y = s.sqB * (x - s.sqx2) + s.sqA1 * s.sq1 - s.sqA2 * s.sq2; s.sqx2 = s.sqx1; s.sqx1 = x; s.sq2 = s.sq1; s.sq1 = y; nz += y * 6; }
-        double o = s.tick(0); bm += o; if (s.mag > 0) mgs += s.magOut(o);
+      else { if (s.sqT > 0 || s.sqL > 1e-6) { s.sqL += (s.sqT - s.sqL) * .002; double x = noise() * s.sqL, y = s.sqB * (x - s.sqx2) + s.sqA1 * s.sq1 - s.sqA2 * s.sq2; s.sqx2 = s.sqx1; s.sqx1 = x; s.sq2 = s.sq1; s.sq1 = y; s.fin += y * SQ_STR; nzA += y * SQ_AIR; }
+        double o = s.tick(s.fin); s.fin = 0; bm += o; if (s.mag > 0) mgs += s.magOut(o);
         if (oscOn && s.role != R_DRONE) { double ao = o < 0 ? -o : o; s.oenv += (ao - s.oenv) * (ao > s.oenv ? 0.02 * SRK : 0.0006 * SRK);
           double dt = s.cf * oscMul; s.oph += dt; if (s.oph >= 1) s.oph -= 1; double w = oscWave(s.oph, dt, oscShape); oscSum += w * s.oenv; ringSum += w * o; } } }
     sympFeed = bm * sc;
-    double bin = (bm + bsy + nz * .4) * cpl, bl = 0, br = 0, bx = bin - bin2; bin2 = bin1; bin1 = bin;
+    double bin = (bm + bsy + nzB * .4) * cpl, bl = 0, br = 0, bx = bin - bin2; bin2 = bin1; bin1 = bin;
     for (int k = 0; k < nM; k++) { auto& m = modes[k]; double y = m.b0 * bx + m.a1 * m.y1 - m.a2 * m.y2; m.y2 = m.y1; m.y1 = y; bl += y * m.aL; br += y * m.aR; m.e += y * y; }
     double bs = bm + bsy, p = bs * 0.5 + (bl + br) * 0.04, direct = bs * 0.06;
     { double v3 = mgs - pb, v1 = pa1 * pa + pa2 * v3, v2 = pb + pa2 * pa + pa3 * v3; pa = 2 * v1 - pa; pb = 2 * v2 - pb; mgs = v2 * 1.6; }
-    double nzo = nz * (mic * .45 + pz * .35 + mg * .5);
+    double nzo = nzA * (mic * .45 + pz * .2);
     double l = mgs * mg + p * pz + (bl + direct) * mic + nzo, r = mgs * mg + p * pz + (br + direct) * mic + nzo;
     double yl = l - dc[0] + dcA * dc[1]; dc[0] = l; dc[1] = yl; double yr = r - dc[2] + dcA * dc[3]; dc[2] = r; dc[3] = yr;
     syn->run(yl * mast, yr * mast, oscSum * mast * OSC_G, ringSum * mast * RING_G, i, n);
